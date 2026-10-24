@@ -154,6 +154,19 @@ int值转换为十六进制字符串，默认添加“0x”字符。
 | CW     | 顺时针 |
 | CCW    | 逆时针 |
 
+### Zero.WPF.Core.Extensions
+
+扩展类集合。
+
+#### ValidationResultExtensions
+
+校验结果扩展方法类。
+
+| 方法                                                                           | 说明                 |
+| ------------------------------------------------------------------------------ | -------------------- |
+| public static bool IsValid(this ValidationResult result, string? title = null) | 确认结果，并弹窗提示 |
+|                                                                                |                      |
+
 ### Interfaces
 
 接口文件空间。

@@ -23,9 +23,9 @@ namespace Zero.WPF.Controls
     public class ZeroNumericBox : ZeroTextBox
     {
         /// <summary>
-        /// 是否正在更新文本的标志
+        /// 是否正在更新数值的标志
         /// </summary>
-        private bool _isUpadteText = false;
+        private bool _isUpdatingValue = false;
 
         /// <summary>
         /// 构造函数
@@ -86,7 +86,7 @@ namespace Zero.WPF.Controls
         [Bindable(true)]
         [Category("Decimal")]
         [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-        public decimal MinValue{ get=> Convert.ToDecimal(GetValue(MinValueProperty)); set => SetValue(MinValueProperty, value); }
+        public decimal MinValue { get => Convert.ToDecimal(GetValue(MinValueProperty)); set => SetValue(MinValueProperty, value); }
 
 
         /// <summary>
@@ -123,31 +123,42 @@ namespace Zero.WPF.Controls
         /// <param name="e"></param>
         private static void OnDecimalValueChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
         {
-            var numBox = (ZeroNumericBox)d;
+            if (d is not ZeroNumericBox numBox) return;
+            if (e.NewValue is not decimal newVal) return;
+            if (numBox._isUpdatingValue) return;
 
-            if (e.NewValue != null)
+            // 保存原始值，用于判断是否需要更新控件
+            decimal originalVal = newVal;
+
+            // 1. 处理最大最小值
+            if (newVal > numBox.MaxValue)
             {
-                // e.NewValue 对应于 DecimalValue 的新值（boxed decimal），先把它解箱为 decimal
-                decimal newVal = (decimal)e.NewValue;
-
-                if (newVal > numBox.MaxValue)
-                {
-                    // 使用 SetCurrentValue 以不破坏绑定的方式调整值到 MaxValue
-                    newVal = numBox.MaxValue;
-                    return;
-                }
-                else if (newVal < numBox.MinValue)
-                {
-                    newVal = numBox.MinValue;
-                    return;
-                }
-                newVal = decimal.Round(newVal, numBox.DecimalPlaces);
-                numBox.SetCurrentValue(DecimalValueProperty, newVal);
+                newVal = numBox.MaxValue;
+            }
+            else if (newVal < numBox.MinValue)
+            {
+                newVal = numBox.MinValue;
             }
 
-            numBox._isUpadteText = true;
-            numBox.Text = numBox.DecimalValue?.ToString();
-            numBox._isUpadteText = false;
+            // 2. 处理小数位数（强制四舍五入）
+            // 注意：如果值没变，但小数位变多了，也需要截断
+            newVal = decimal.Round(newVal, numBox.DecimalPlaces, MidpointRounding.AwayFromZero);
+
+            // 3. 如果值被修改了（超出了范围 或 被截断了小数），必须重新写回依赖属性
+            if (newVal != originalVal)
+            {
+                numBox._isUpdatingValue = true;
+                // 这里必须用 SetCurrentValue，防止破坏原有的 Binding
+                numBox.SetCurrentValue(DecimalValueProperty, newVal);
+                numBox._isUpdatingValue = false;
+            }
+
+            if (e.OldValue != e.NewValue)
+            {
+                numBox._isUpdatingValue = true;
+                numBox.SetCurrentValue(TextProperty, newVal.ToString());
+                numBox._isUpdatingValue = false;
+            }
         }
 
         /// <summary>
@@ -157,7 +168,7 @@ namespace Zero.WPF.Controls
         protected override void OnTextChanged(TextChangedEventArgs e)
         {
             base.OnTextChanged(e);
-            if (_isUpadteText) return;
+            if (_isUpdatingValue) return;
             int oldSelectionStart = this.SelectionStart;
             if (string.IsNullOrWhiteSpace(this.Text))
             {
@@ -171,11 +182,6 @@ namespace Zero.WPF.Controls
                 }
 
                 DecimalValue = Convert.ToDecimal(this.Text);
-                // 超出最大值或者最小值后由于DecimalValue值固定，不会触发变更事件，需要手动刷新Text字符串值
-                if (DecimalValue >= MaxValue || DecimalValue <= MinValue)
-                {
-                    Text = this.DecimalValue?.ToString();
-                }
             }
 
             this.SelectionStart = oldSelectionStart;
@@ -260,8 +266,8 @@ namespace Zero.WPF.Controls
                 e.Handled = false;
             }
             else
-            { 
-                
+            {
+
             }
 
             base.OnKeyDown(e);

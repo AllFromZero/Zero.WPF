@@ -1,9 +1,11 @@
 # 更新记录
 
-## v1.0.19
+## v1.0.19 2026.10.24
 
 - 添加RunBusyAsync方法，便于统一执行异步操作，更新IsBusy状态
 - 添加SencCommand命令
+- 添加ValidationResultExtensions类，用于对ValidationResult进行校验和弹窗警告
+- 优化ZeroNumericBox的DecimalValue属性，变更时更新Text
 
 ## v1.0.18 2026.10.22
 

@@ -2,8 +2,10 @@
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using System.ComponentModel.DataAnnotations;
 using System.Diagnostics;
 using System.Text;
+using Zero.WPF.Core.Extensions;
 using Zero.WPF.Core.MVVM;
 
 namespace Test
@@ -55,9 +57,13 @@ namespace Test
 
         protected override async Task OnSendAsync(object? sender)
         {
+            new ValidationResult("错误", ["Notice"]).IsValid();
+
             Debug.WriteLine("发送方法：");
            
             await Task.CompletedTask;
         }
+
+
     }
 }
