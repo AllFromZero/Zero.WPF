@@ -436,6 +436,24 @@ namespace Zero.WPF.Core.MVVM
             OnEnable(sender);
         }
 
+        /// <summary>
+        /// 打开文件
+        /// </summary>
+        [RelayCommand]
+        private void OpenFile(object? sender)
+        {
+            OnOpenFile(sender);
+        }
+
+        /// <summary>
+        /// 打开文件夹
+        /// </summary>
+        [RelayCommand]
+        private void OpenFodler(object? sender)
+        {
+            OnOpenFodler(sender);
+        }
+
         #region Move and insert
 
         /// <summary>
@@ -750,6 +768,20 @@ namespace Zero.WPF.Core.MVVM
         /// 启用
         /// </summary>
         protected virtual void OnEnable(object? sender)
+        {
+        }
+
+        /// <summary>
+        /// 打开文件
+        /// </summary>
+        protected virtual void OnOpenFile(object? sender)
+        {
+        }
+
+        /// <summary>
+        /// 打开文件夹
+        /// </summary>
+        protected virtual void OnOpenFodler(object? sender)
         {
         }
 

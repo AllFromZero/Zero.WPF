@@ -1,5 +1,9 @@
 # 更新记录
 
+## v1.0.20
+
+- 添加OpenFile和OpenFolder命令
+
 ## v1.0.19 2026.10.24
 
 - 添加RunBusyAsync方法，便于统一执行异步操作，更新IsBusy状态

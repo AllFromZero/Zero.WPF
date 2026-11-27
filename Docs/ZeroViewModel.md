@@ -22,6 +22,8 @@
 | AddCommand            | RelayCommand? | 增加命令                                              |
 | DeleteCommand         | RelayCommand? | 删除命令                                              |
 | ModifyCommand         | RelayCommand? | 修改                                                  |
+| OpenFileCommand       | RelayCommand? | 打开文件                                              |
+| OpenFolderCommand     | RelayCommand? | 打开文件夹                                            |
 | ReviewCommand         | RelayCommand? | 复核命令                                              |
 | RevertCommand         | RelayCommand? | 恢复命令                                              |
 | QueryCommand          | RelayCommand? | 查询命令                                              |
@@ -79,6 +81,8 @@
 | private void Add(object? sender)                 | 添加函数                               |
 | private void Delete(object? sender)              | 删除                                   |
 | private void Modify(object? sender)              | 修改                                   |
+| private void OpenFile(object? sender)            | 打开文件                               |
+| private void OpenFolder(object? sender)          | 打开文件夹                             |
 | private void Review(object? sender)              | 复核函数                               |
 | private void Revert(object? sender)              | 恢复函数                               |
 | private void Query(object? sender)               | 查询函数                               |
@@ -123,6 +127,8 @@
 | protected virtual void OnAdd(object? sender)              | 添加函数                       |
 | protected virtual void OnDelete(object? sender)           | 删除                           |
 | protected virtual void OnModify(object? sender)           | 修改                           |
+| protected virtual void OnOpenFile(object? sender)         | 打开文件                       |
+| protected virtual void OnOpenFolder(object? sender)       | 打开文件夹                     |
 | protected virtual void OnReview(object? sender)           | 复核函数                       |
 | protected virtual void OnRevert(object? sender)           | 恢复函数                       |
 | protected virtual void OnQuery(object? sender)            | 查询函数                       |
