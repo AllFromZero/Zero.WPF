@@ -8,7 +8,7 @@
         xmlns:behaviors="http://schemas.microsoft.com/xaml/behaviors"
         mc:Ignorable="d"
         WindowStartupLocation="CenterScreen"
-        Title="MainWindow" Height="450" Width="800">
+        Title="MainWindow" Height="800" Width="1000">
     <Window.DataContext>
         <local:MainWindowVM x:Name="mainVM"/>
     </Window.DataContext>
@@ -144,6 +144,18 @@
                 </StackPanel>
                 <ProgressBar Height="10"></ProgressBar>
                 <TextBlock Text="{StaticResource Zero.IconCode.ManageLine}" Style="{StaticResource Zero.TextBlock.Icon.Style}"></TextBlock>
+            </StackPanel>
+            <StackPanel>
+                <zctrl:ZeroMarkPanel Width="400" Height="400" 
+                     SelectedMark="{Binding SelectedMark}"
+                     Marks="{Binding Marks}"
+                                     SelectedTag ="{Binding SelectedTag}"
+                     IsShowTagBar="True"
+                     ShowTagText="True"
+                                     ShowIndex="True"
+                                     ShowId="True"
+                     Tags="{Binding Tags}" ImageSource="/2a0d7288-Pic_2026_10_10_094945_1.bmp"
+                     ></zctrl:ZeroMarkPanel>
             </StackPanel>
         </WrapPanel>
     </DockPanel>

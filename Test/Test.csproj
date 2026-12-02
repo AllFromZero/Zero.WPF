@@ -9,11 +9,19 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <None Remove="2a0d7288-Pic_2026_10_10_094945_1.bmp" />
+  </ItemGroup>
+
+  <ItemGroup>
     <PackageReference Include="Microsoft.Xaml.Behaviors.Wpf" Version="1.1.142" />
   </ItemGroup>
 
   <ItemGroup>
     <ProjectReference Include="..\Zero.WPF\Zero.WPF.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Resource Include="2a0d7288-Pic_2026_10_10_094945_1.bmp" />
   </ItemGroup>
 
 </Project>

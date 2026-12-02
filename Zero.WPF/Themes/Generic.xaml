@@ -20,6 +20,8 @@
         <ResourceDictionary Source="/Zero.WPF;component/Controls/ZeroDatePicker.xaml"/>
         <ResourceDictionary Source="/Zero.WPF;component/Controls/ZeroDateRangePicker.xaml"/>
         <ResourceDictionary Source="/Zero.WPF;component/Controls/ZeroTabControl.xaml"/>
+        <ResourceDictionary Source="/Zero.WPF;component/Controls/ZeroMarkPanel.xaml"/>
+
         <!-- Styles -->
         <ResourceDictionary Source="/Zero.WPF;component/Resources/Styles/TextBlockStyles.xaml"/>
     </ResourceDictionary.MergedDictionaries>
