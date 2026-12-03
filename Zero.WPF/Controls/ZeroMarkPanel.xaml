@@ -73,6 +73,7 @@
 
                             <!-- 核心画布区 -->
                             <Grid>
+                                <ItemsControl x:Name="PART_MarksHost" Visibility="Collapsed" />
                                 <!-- 高性能画布 -->
                                 <local:ZeroMarkCanvas x:Name="PART_Canvas"
                                                       Marks="{TemplateBinding Marks}"
@@ -95,42 +96,50 @@
                                         Padding="{StaticResource Zero.Padding}"
                                         Visibility="{TemplateBinding IsShowToolbar, Converter={StaticResource Zero.Converter.BooleanToVisibility}}">
                                     <StackPanel Orientation="Vertical">
+                                        <StackPanel Orientation="Vertical">
+                                            <!-- 添加按钮 -->
+                                            <local:ZeroRadioButton x:Name="PART_AddBtn" Content="{x:Null}" FontSize="18" IconWidth="20" IconHeight="20" BorderThickness="0" Foreground="LightGray" Background="Transparent">
+                                                <local:ZeroRadioButton.Icon>
+                                                    <TextBlock Text="{StaticResource Zero.IconCode.AddTo}" FontFamily="{StaticResource Zero.FontFamily.Icon}" VerticalAlignment="Center" HorizontalAlignment="Center"/>
+                                                </local:ZeroRadioButton.Icon>
+                                            </local:ZeroRadioButton>
+                                            
+                                            <!-- 箭头按钮 -->
+                                            <local:ZeroRadioButton x:Name="PART_SelectBtn" Content="{x:Null}" IsChecked="True" FontSize="18" IconWidth="20" IconHeight="20" BorderThickness="0" Foreground="LightGray" Background="Transparent">
+                                                <local:ZeroRadioButton.Icon>
+                                                    <TextBlock Text="{StaticResource Zero.IconCode.Click}" FontFamily="{StaticResource Zero.FontFamily.Icon}" VerticalAlignment="Center" HorizontalAlignment="Center"/>
+                                                </local:ZeroRadioButton.Icon>
+                                            </local:ZeroRadioButton>
 
-                                        <!-- 添加按钮 -->
-                                        <local:ZeroButton x:Name="PART_AddBtn" Content="{x:Null}" FontSize="{TemplateBinding FontSize}" Foreground="LightGray" Background="Transparent">
-                                            <local:ZeroButton.Icon>
-                                                <TextBlock Text="{StaticResource Zero.IconCode.AddTo}" FontFamily="{StaticResource Zero.FontFamily.Icon}"/>
-                                            </local:ZeroButton.Icon>
-                                        </local:ZeroButton>
+                                            <!-- 手形拖拽按钮 -->
+                                            <local:ZeroRadioButton x:Name="PART_PanBtn" Content="{x:Null}" FontSize="18" IconWidth="20" IconHeight="20" BorderThickness="0" Foreground="LightGray" Background="Transparent">
+                                                <local:ZeroRadioButton.Icon>
+                                                    <TextBlock Text="{StaticResource Zero.IconCode.TouchPointer}" FontFamily="{StaticResource Zero.FontFamily.Icon}" VerticalAlignment="Center" HorizontalAlignment="Center"/>
+                                                </local:ZeroRadioButton.Icon>
+                                            </local:ZeroRadioButton>
 
-                                        <!-- 手形拖拽按钮 -->
-                                        <local:ZeroButton x:Name="PART_PanBtn" Content="{x:Null}" FontSize="{TemplateBinding FontSize}" Foreground="LightGray" Background="Transparent">
-                                            <local:ZeroButton.Icon>
-                                                <TextBlock Text="{StaticResource Zero.IconCode.TouchPointer}" FontFamily="{StaticResource Zero.FontFamily.Icon}" FontSize="16"/>
-                                            </local:ZeroButton.Icon>
-                                        </local:ZeroButton>
-
-                                        <!-- 删除按钮 -->
-                                        <local:ZeroButton x:Name="PART_DeleteBtn" Content="{x:Null}" FontSize="{TemplateBinding FontSize}" Foreground="LightGray" Background="Transparent">
-                                            <local:ZeroButton.Icon>
-                                                <TextBlock Text="{StaticResource Zero.IconCode.Delete}" FontFamily="{StaticResource Zero.FontFamily.Icon}"/>
-                                            </local:ZeroButton.Icon>
-                                        </local:ZeroButton>
+                                            <!-- 删除按钮 -->
+                                            <local:ZeroRadioButton x:Name="PART_DeleteBtn" Content="{x:Null}" FontSize="18" IconWidth="20" IconHeight="20" BorderThickness="0" Foreground="LightGray" Background="Transparent">
+                                                <local:ZeroRadioButton.Icon>
+                                                    <TextBlock Text="{StaticResource Zero.IconCode.Delete}" FontFamily="{StaticResource Zero.FontFamily.Icon}" VerticalAlignment="Center" HorizontalAlignment="Center"/>
+                                                </local:ZeroRadioButton.Icon>
+                                            </local:ZeroRadioButton>
+                                        </StackPanel>
 
                                         <Separator Margin="0,4"/>
 
                                         <!-- 缩放与自适应按钮 -->
-                                        <local:ZeroButton x:Name="PART_ZoomInBtn" Content="{x:Null}" FontSize="{TemplateBinding FontSize}" Foreground="LightGray" Background="Transparent">
+                                        <local:ZeroButton x:Name="PART_ZoomInBtn" Content="{x:Null}" FontSize="18" IconWidth="20" IconHeight="20" Foreground="LightGray" Background="Transparent">
                                             <local:ZeroButton.Icon>
                                                 <TextBlock Text="{StaticResource Zero.IconCode.ZoomIn}" FontFamily="{StaticResource Zero.FontFamily.Icon}"/>
                                             </local:ZeroButton.Icon>
                                         </local:ZeroButton>
-                                        <local:ZeroButton x:Name="PART_FitToScreenBtn" Content="{x:Null}" FontSize="{TemplateBinding FontSize}" Foreground="LightGray" Background="Transparent">
+                                        <local:ZeroButton x:Name="PART_FitToScreenBtn" Content="{x:Null}" FontSize="18" IconWidth="20" IconHeight="20" Foreground="LightGray" Background="Transparent">
                                             <local:ZeroButton.Icon>
                                                 <TextBlock Text="{StaticResource Zero.IconCode.FitPage}" FontFamily="{StaticResource Zero.FontFamily.Icon}"/>
                                             </local:ZeroButton.Icon>
                                         </local:ZeroButton>
-                                        <local:ZeroButton x:Name="PART_ZoomOutBtn" Content="{x:Null}" FontSize="{TemplateBinding FontSize}" Foreground="LightGray" Background="Transparent">
+                                        <local:ZeroButton x:Name="PART_ZoomOutBtn" Content="{x:Null}" FontSize="18" IconWidth="20" IconHeight="20" Foreground="LightGray" Background="Transparent">
                                             <local:ZeroButton.Icon>
                                                 <TextBlock Text="{StaticResource Zero.IconCode.ZoomOut}" FontFamily="{StaticResource Zero.FontFamily.Icon}"/>
                                             </local:ZeroButton.Icon>

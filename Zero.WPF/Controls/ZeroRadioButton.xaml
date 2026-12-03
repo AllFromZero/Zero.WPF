@@ -149,9 +149,13 @@
                         </Trigger>
                         <Trigger Property="Content" Value="{x:Null}">
                             <Setter Property="Margin" TargetName="contentIcon" Value="0"/>
+                            <Setter Property="Visibility" TargetName="iconBorder" Value="Collapsed"/>
+                            <Setter Property="Visibility" TargetName="contentPresenter" Value="Collapsed"/>
                         </Trigger>
                         <Trigger Property="Content" Value="">
                             <Setter Property="Margin" TargetName="contentIcon" Value="0"/>
+                            <Setter Property="Visibility" TargetName="iconBorder" Value="Collapsed"/>
+                            <Setter Property="Visibility" TargetName="contentPresenter" Value="Collapsed"/>
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>

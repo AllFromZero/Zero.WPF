@@ -5,6 +5,7 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:Test"
         xmlns:zctrl="clr-namespace:Zero.WPF.Controls;assembly=Zero.WPF"
+        xmlns:models="clr-namespace:Zero.WPF.Models;assembly=Zero.WPF"
         xmlns:behaviors="http://schemas.microsoft.com/xaml/behaviors"
         mc:Ignorable="d"
         WindowStartupLocation="CenterScreen"
@@ -15,6 +16,7 @@
     <Window.Resources>
         <ResourceDictionary>
             <local:CompareOperatorToStringConverter x:Key="compareOperatorToString"/>
+            <local:TagToColorConverter x:Key="TagToColor" />
         </ResourceDictionary>
     </Window.Resources>
     <behaviors:Interaction.Triggers>
@@ -146,16 +148,29 @@
                 <TextBlock Text="{StaticResource Zero.IconCode.ManageLine}" Style="{StaticResource Zero.TextBlock.Icon.Style}"></TextBlock>
             </StackPanel>
             <StackPanel>
-                <zctrl:ZeroMarkPanel Width="400" Height="400" 
-                     SelectedMark="{Binding SelectedMark}"
-                     Marks="{Binding Marks}"
-                                     SelectedTag ="{Binding SelectedTag}"
-                     IsShowTagBar="True"
-                     ShowTagText="True"
-                                     ShowIndex="True"
-                                     ShowId="True"
-                     Tags="{Binding Tags}" ImageSource="/2a0d7288-Pic_2026_10_10_094945_1.bmp"
-                     ></zctrl:ZeroMarkPanel>
+                <zctrl:ZeroMarkPanel DataContext="{Binding MarkPanelTestVM}" Width="500" Height="500" 
+                             SelectedMark="{Binding SelectedMark, Mode=TwoWay}"
+                             Marks="{Binding Marks}"
+                             SelectedTag="{Binding SelectedTag, Mode=TwoWay}"
+                             SelectedTagBrush="{Binding SelectedTag, Converter={StaticResource TagToColor}}"
+                             IsShowTagBar="True"
+                             ShowTagText="True"
+                             ShowIndex="True"
+                             ShowId="True"
+                             Tags="{Binding Tags}" 
+                             ImageSource="{Binding DishImage}" 
+                             MarkCreated="ZeroMarkPanel_MarkCreated">
+
+                    <!-- 只需要定义标签列表的模板 -->
+                    <zctrl:ZeroMarkPanel.TagTemplate>
+                        <DataTemplate>
+                            <Border Background="{Binding Converter={StaticResource TagToColor}}" CornerRadius="3" Padding="8,4" Margin="2">
+                                <TextBlock Text="{Binding}" Foreground="White" FontWeight="Bold"/>
+                            </Border>
+                        </DataTemplate>
+                    </zctrl:ZeroMarkPanel.TagTemplate>
+
+                </zctrl:ZeroMarkPanel>
             </StackPanel>
         </WrapPanel>
     </DockPanel>

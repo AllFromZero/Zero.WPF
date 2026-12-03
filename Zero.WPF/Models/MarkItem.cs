@@ -68,7 +68,7 @@ namespace Zero.WPF.Models
         /// 边框粗细（默认 0.2）
         /// </summary>
         [ObservableProperty]
-        public partial double BorderThickness { get; set; } = 0.1;
+        public partial double BorderThickness { get; set; } = 0.2;
 
         /// <summary>
         /// 边框颜色画刷

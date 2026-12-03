@@ -118,9 +118,6 @@ namespace Zero.WPF.Controls
             set { SetValue(ShowIdProperty, value); }
         }
 
-        /// <summary>
-        /// 文本字体大小
-        /// </summary>
         public static readonly DependencyProperty FontSizeProperty =
             DependencyProperty.Register("FontSize", typeof(double), typeof(ZeroMarkCanvas),
                 new FrameworkPropertyMetadata(12d, FrameworkPropertyMetadataOptions.AffectsRender));
@@ -131,9 +128,6 @@ namespace Zero.WPF.Controls
             set { SetValue(FontSizeProperty, value); }
         }
 
-        /// <summary>
-        /// 文本字体
-        /// </summary>
         public static readonly DependencyProperty FontFamilyProperty =
             DependencyProperty.Register("FontFamily", typeof(FontFamily), typeof(ZeroMarkCanvas),
                 new FrameworkPropertyMetadata(new FontFamily("Segoe UI"), FrameworkPropertyMetadataOptions.AffectsRender));
@@ -144,9 +138,15 @@ namespace Zero.WPF.Controls
             set { SetValue(FontFamilyProperty, value); }
         }
 
-        /// <summary>
-        /// 文本背景色画刷（默认透明）
-        /// </summary>
+        public static readonly DependencyProperty SelectedTagBrushProperty =
+            DependencyProperty.Register("SelectedTagBrush", typeof(Brush), typeof(ZeroMarkCanvas), new PropertyMetadata(Brushes.LimeGreen));
+
+        public Brush SelectedTagBrush
+        {
+            get => (Brush)GetValue(SelectedTagBrushProperty);
+            set => SetValue(SelectedTagBrushProperty, value);
+        }
+
         public static readonly DependencyProperty TextBackgroundProperty =
             DependencyProperty.Register("TextBackground", typeof(Brush), typeof(ZeroMarkCanvas),
                 new FrameworkPropertyMetadata(Brushes.Transparent, FrameworkPropertyMetadataOptions.AffectsRender));
@@ -166,6 +166,8 @@ namespace Zero.WPF.Controls
             get { return (bool)GetValue(IsAddingModeProperty); }
             set { SetValue(IsAddingModeProperty, value); }
         }
+
+        public event EventHandler<MarkItem>? MarkCreated;
 
         #endregion
 
@@ -191,7 +193,7 @@ namespace Zero.WPF.Controls
 
         #endregion
 
-        #region 构造与回调方法
+        #region 构造与回调
 
         public ZeroMarkCanvas()
         {
@@ -236,7 +238,7 @@ namespace Zero.WPF.Controls
 
         #endregion
 
-        #region 公共缩放与自适应
+        #region 公共方法
 
         public void ZoomIn() => ZoomAt(new Point(ActualWidth / 2, ActualHeight / 2), 1.2);
         public void ZoomOut() => ZoomAt(new Point(ActualWidth / 2, ActualHeight / 2), 1 / 1.2);
@@ -263,7 +265,7 @@ namespace Zero.WPF.Controls
 
         #endregion
 
-        #region 数据订阅与自动编号
+        #region 数据订阅
 
         private void Subscribe(IEnumerable<MarkItem>? marks)
         {
@@ -297,9 +299,6 @@ namespace Zero.WPF.Controls
 
         private void OnMarkPropertyChanged(object? sender, PropertyChangedEventArgs e) => InvalidateVisual();
 
-        /// <summary>
-        /// 重新排列所有标记的 Index（保证增删后从 1 到 N 保持连续）
-        /// </summary>
         private void ReorderIndexes()
         {
             if (Marks == null) return;
@@ -350,13 +349,10 @@ namespace Zero.WPF.Controls
             }
         }
 
-        /// <summary>
-        /// 绘制单个标记（方框及文字）。
-        /// </summary>
         private void DrawMark(DrawingContext dc, MarkItem mark, double scale)
         {
-            // 1. 绘制边框（保持线条视觉恒定或随缩放变化取决于你的需求，这里保留原来的反向补偿）
-            double stroke = mark.BorderThickness / scale;
+            // 直接使用原始粗细，WPF 会自动随着矩阵缩放而放大
+            double stroke = mark.BorderThickness;
             var pen = new Pen(mark.BorderBrush, stroke);
 
             if (mark.BorderDashStyle != null)
@@ -375,12 +371,11 @@ namespace Zero.WPF.Controls
             // 2. 构建文本
             string labelText = string.Empty;
             if (ShowTagText && mark.Tag != null) labelText += mark.Tag.ToString();
-            if (ShowIndex && mark.Index > 0) labelText += (string.IsNullOrEmpty(labelText) ? "" : " | ") + $"#{mark.Index}";
-            if (ShowId && mark.Id > 0) labelText += (string.IsNullOrEmpty(labelText) ? "" : " | ") + $"ID:{mark.Id}";
+            if (ShowIndex && mark.Index > 0) labelText += (string.IsNullOrEmpty(labelText) ? "" : " ") + $"#{mark.Index}";
+            if (ShowId && mark.Id > 0) labelText += (string.IsNullOrEmpty(labelText) ? "" : " ") + $"ID:{mark.Id}";
 
             if (!string.IsNullOrEmpty(labelText))
             {
-                // 【核心修复】：直接使用 FontSize，WPF 会在缩放时自动将其放大（也就是跟随图片一起变大）
                 var text = new FormattedText(
                     labelText,
                     CultureInfo.CurrentUICulture,
@@ -390,21 +385,15 @@ namespace Zero.WPF.Controls
                     mark.BorderBrush,
                     VisualTreeHelper.GetDpi(this).PixelsPerDip);
 
-                // 限制文本宽度，防止过长
-                text.MaxTextWidth = Math.Max(50, ActualWidth / scale);
-                text.MaxTextHeight = Math.Max(20, ActualHeight / scale);
+                // 计算位置：靠左上角
+                var textPos = new Point(rect.Left + 2, rect.Top - text.Height - 2);
 
-                // 计算文本绘制位置（在框的上方）
-                var textPos = new Point(rect.Left, rect.Top - text.Height);
-                var textRect = new Rect(textPos.X, textPos.Y, text.Width, text.Height);
-
-                // 如果需要背景色，绘制背景（并跟文字一起缩放）
                 if (TextBackground != Brushes.Transparent && TextBackground != null)
                 {
+                    var textRect = new Rect(textPos.X, textPos.Y, text.Width + 4, text.Height);
                     dc.DrawRectangle(TextBackground, null, textRect);
                 }
 
-                // 绘制文字
                 dc.DrawText(text, textPos);
             }
         }
@@ -555,6 +544,13 @@ namespace Zero.WPF.Controls
 
                 if (_drawRect.Width > 3 && _drawRect.Height > 3)
                 {
+                    // 直接分配 Index 并应用当前选中标签的颜色
+                    int nextIndex = 1;
+                    if (Marks is IList<MarkItem> currentList && currentList.Count > 0)
+                    {
+                        nextIndex = currentList.Max(m => m.Index) + 1;
+                    }
+
                     var newMark = new MarkItem
                     {
                         X = _drawRect.X,
@@ -563,12 +559,14 @@ namespace Zero.WPF.Controls
                         Height = _drawRect.Height,
                         IsConfirmed = true,
                         Tag = SelectedTag,
-                        BorderBrush = Brushes.LimeGreen
+                        BorderBrush = SelectedTagBrush ?? Brushes.OrangeRed,
+                        Index = nextIndex
                     };
 
                     if (Marks is IList<MarkItem> list)
                     {
                         list.Add(newMark);
+                        MarkCreated?.Invoke(this, newMark);
                         SelectedMark = newMark;
                     }
                 }
