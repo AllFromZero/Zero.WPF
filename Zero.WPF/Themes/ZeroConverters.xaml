@@ -6,6 +6,7 @@
     <zcvt:BooleanIndexMultiConverter x:Key="Zero.Converter.BooleanIndex"/>
     <zcvt:BooleanInverterConverter x:Key="Zero.Converter.BooleanInverter"/>
     <zcvt:BooleanToVisibilityConverter x:Key="Zero.Converter.BooleanToVisibility"/>
+    <zcvt:EnumToBooleanConverter x:Key="Zero.Converter.EnumToBoolean"/>
     <zcvt:GenderConverter x:Key="Zero.Converter.Gender"/>
     <zcvt:IntToHexConverter x:Key="Zero.Converter.IntToHex"/>
     <zcvt:ObjectToStringMultiConverter x:Key="Zero.Converter.ObjectToString"/>

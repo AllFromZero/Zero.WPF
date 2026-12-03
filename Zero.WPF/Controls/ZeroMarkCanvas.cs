@@ -48,14 +48,17 @@ namespace Zero.WPF.Controls
             set { SetValue(SelectedTagProperty, value); }
         }
 
-        public static readonly DependencyProperty IsPanModeProperty =
-            DependencyProperty.Register("IsPanMode", typeof(bool), typeof(ZeroMarkCanvas),
-                new FrameworkPropertyMetadata(false, OnIsPanModeChanged));
+        /// <summary>
+        /// 当前画布操作模式
+        /// </summary>
+        public static readonly DependencyProperty CanvasModeProperty =
+            DependencyProperty.Register("CanvasMode", typeof(MarkCanvasMode), typeof(ZeroMarkCanvas),
+                new FrameworkPropertyMetadata(MarkCanvasMode.Select, FrameworkPropertyMetadataOptions.AffectsRender, OnCanvasModeChanged));
 
-        public bool IsPanMode
+        public MarkCanvasMode CanvasMode
         {
-            get { return (bool)GetValue(IsPanModeProperty); }
-            set { SetValue(IsPanModeProperty, value); }
+            get { return (MarkCanvasMode)GetValue(CanvasModeProperty); }
+            set { SetValue(CanvasModeProperty, value); }
         }
 
         public static readonly DependencyProperty ImageSourceProperty =
@@ -157,16 +160,6 @@ namespace Zero.WPF.Controls
             set { SetValue(TextBackgroundProperty, value); }
         }
 
-        public static readonly DependencyProperty IsAddingModeProperty =
-            DependencyProperty.Register("IsAddingMode", typeof(bool), typeof(ZeroMarkCanvas),
-                new FrameworkPropertyMetadata(false, FrameworkPropertyMetadataOptions.AffectsRender, OnIsAddingModeChanged));
-
-        public bool IsAddingMode
-        {
-            get { return (bool)GetValue(IsAddingModeProperty); }
-            set { SetValue(IsAddingModeProperty, value); }
-        }
-
         public event EventHandler<MarkItem>? MarkCreated;
 
         #endregion
@@ -212,19 +205,17 @@ namespace Zero.WPF.Controls
             }
         }
 
-        private static void OnIsAddingModeChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
+        private static void OnCanvasModeChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
         {
             var ctrl = (ZeroMarkCanvas)d;
-            if ((bool)e.NewValue) ctrl.Cursor = Cursors.Cross;
-            else if (ctrl.IsPanMode) ctrl.Cursor = Cursors.SizeAll;
-            else ctrl.Cursor = Cursors.Arrow;
-        }
+            var mode = (MarkCanvasMode)e.NewValue;
 
-        private static void OnIsPanModeChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
-        {
-            var ctrl = (ZeroMarkCanvas)d;
-            if (ctrl.IsAddingMode) return;
-            ctrl.Cursor = (bool)e.NewValue ? Cursors.SizeAll : Cursors.Arrow;
+            ctrl.Cursor = mode switch
+            {
+                MarkCanvasMode.Add => Cursors.Cross,
+                MarkCanvasMode.Pan => Cursors.SizeAll,
+                _ => Cursors.Arrow
+            };
         }
 
         private static void OnMarksChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
@@ -339,7 +330,7 @@ namespace Zero.WPF.Controls
 
             if (SelectedMark != null) DrawSelection(dc, SelectedMark);
 
-            if (IsAddingMode && _isDrawing)
+            if (CanvasMode == MarkCanvasMode.Add && _isDrawing)
             {
                 var tl = _viewMatrix.Transform(_drawRect.TopLeft);
                 var br = _viewMatrix.Transform(_drawRect.BottomRight);
@@ -351,7 +342,6 @@ namespace Zero.WPF.Controls
 
         private void DrawMark(DrawingContext dc, MarkItem mark, double scale)
         {
-            // 直接使用原始粗细，WPF 会自动随着矩阵缩放而放大
             double stroke = mark.BorderThickness;
             var pen = new Pen(mark.BorderBrush, stroke);
 
@@ -360,15 +350,12 @@ namespace Zero.WPF.Controls
                 pen.DashStyle = mark.BorderDashStyle;
             }
 
-            // 坐标变换
             var tl = _viewMatrix.Transform(new Point(mark.X, mark.Y));
             var br = _viewMatrix.Transform(new Point(mark.X + mark.Width, mark.Y + mark.Height));
             var rect = new Rect(tl, br);
 
-            // 绘制边框
             dc.DrawRectangle(mark.Background, pen, rect);
 
-            // 2. 构建文本
             string labelText = string.Empty;
             if (ShowTagText && mark.Tag != null) labelText += mark.Tag.ToString();
             if (ShowIndex && mark.Index > 0) labelText += (string.IsNullOrEmpty(labelText) ? "" : " ") + $"#{mark.Index}";
@@ -385,7 +372,6 @@ namespace Zero.WPF.Controls
                     mark.BorderBrush,
                     VisualTreeHelper.GetDpi(this).PixelsPerDip);
 
-                // 计算位置：靠左上角
                 var textPos = new Point(rect.Left + 2, rect.Top - text.Height - 2);
 
                 if (TextBackground != Brushes.Transparent && TextBackground != null)
@@ -426,7 +412,7 @@ namespace Zero.WPF.Controls
             var screen = e.GetPosition(this);
             var pixel = ToPixel(screen);
 
-            if (IsAddingMode)
+            if (CanvasMode == MarkCanvasMode.Add)
             {
                 _isDrawing = true;
                 _drawStartPixel = pixel;
@@ -437,7 +423,7 @@ namespace Zero.WPF.Controls
                 return;
             }
 
-            if (IsPanMode)
+            if (CanvasMode == MarkCanvasMode.Pan)
             {
                 _dragKind = DragKind.Pan;
                 _dragStartScreen = screen;
@@ -481,7 +467,7 @@ namespace Zero.WPF.Controls
         {
             var screen = e.GetPosition(this);
 
-            if (IsAddingMode && _isDrawing)
+            if (CanvasMode == MarkCanvasMode.Add && _isDrawing)
             {
                 var pixel = ToPixel(screen);
                 var x = Math.Min(_drawStartPixel.X, pixel.X);
@@ -495,7 +481,7 @@ namespace Zero.WPF.Controls
 
             if (_dragKind == DragKind.None)
             {
-                if (!IsPanMode && !IsAddingMode) UpdateCursor(screen);
+                if (CanvasMode == MarkCanvasMode.Select) UpdateCursor(screen);
                 return;
             }
 
@@ -537,14 +523,13 @@ namespace Zero.WPF.Controls
 
         protected override void OnMouseLeftButtonUp(MouseButtonEventArgs e)
         {
-            if (IsAddingMode && _isDrawing)
+            if (CanvasMode == MarkCanvasMode.Add && _isDrawing)
             {
                 _isDrawing = false;
                 ReleaseMouseCapture();
 
                 if (_drawRect.Width > 3 && _drawRect.Height > 3)
                 {
-                    // 直接分配 Index 并应用当前选中标签的颜色
                     int nextIndex = 1;
                     if (Marks is IList<MarkItem> currentList && currentList.Count > 0)
                     {

@@ -9,6 +9,7 @@ using System.Windows.Controls.Primitives;
 using System.Windows.Data;
 using System.Windows.Input;
 using System.Windows.Media;
+using Zero.WPF.Core.Enums;
 using Zero.WPF.Models;
 
 namespace Zero.WPF.Controls
@@ -30,10 +31,12 @@ namespace Zero.WPF.Controls
         /// </summary>
         public event EventHandler<MarkItem>? MarkCreated;
 
-        #region 布局与显示依赖属性
+        #region 依赖属性
+
         public static readonly DependencyProperty SelectedTagBrushProperty =
-    DependencyProperty.Register("SelectedTagBrush", typeof(Brush), typeof(ZeroMarkPanel), new PropertyMetadata(Brushes.LimeGreen));
+            DependencyProperty.Register("SelectedTagBrush", typeof(Brush), typeof(ZeroMarkPanel), new PropertyMetadata(Brushes.LimeGreen));
         public Brush SelectedTagBrush { get => (Brush)GetValue(SelectedTagBrushProperty); set => SetValue(SelectedTagBrushProperty, value); }
+
         public static readonly DependencyProperty IsShowToolbarProperty =
             DependencyProperty.Register("IsShowToolbar", typeof(bool), typeof(ZeroMarkPanel), new PropertyMetadata(true));
         public bool IsShowToolbar { get => (bool)GetValue(IsShowToolbarProperty); set => SetValue(IsShowToolbarProperty, value); }
@@ -49,10 +52,6 @@ namespace Zero.WPF.Controls
         public static readonly DependencyProperty ToolbarVerticalAlignmentProperty =
             DependencyProperty.Register("ToolbarVerticalAlignment", typeof(VerticalAlignment), typeof(ZeroMarkPanel), new PropertyMetadata(VerticalAlignment.Top));
         public VerticalAlignment ToolbarVerticalAlignment { get => (VerticalAlignment)GetValue(ToolbarVerticalAlignmentProperty); set => SetValue(ToolbarVerticalAlignmentProperty, value); }
-
-        #endregion
-
-        #region 数据源与模板依赖属性
 
         public static readonly DependencyProperty MarksProperty =
             DependencyProperty.Register("Marks", typeof(IEnumerable), typeof(ZeroMarkPanel), new PropertyMetadata(null, OnMarksPropertyChanged));
@@ -70,10 +69,6 @@ namespace Zero.WPF.Controls
             DependencyProperty.Register("TagTemplate", typeof(DataTemplate), typeof(ZeroMarkPanel), new PropertyMetadata(null));
         public DataTemplate? TagTemplate { get => (DataTemplate?)GetValue(TagTemplateProperty); set => SetValue(TagTemplateProperty, value); }
 
-        #endregion
-
-        #region 状态与命令依赖属性
-
         public static readonly DependencyProperty SelectedMarkProperty =
             DependencyProperty.Register("SelectedMark", typeof(MarkItem), typeof(ZeroMarkPanel), new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.BindsTwoWayByDefault));
         public MarkItem? SelectedMark { get => (MarkItem?)GetValue(SelectedMarkProperty); set => SetValue(SelectedMarkProperty, value); }
@@ -82,13 +77,18 @@ namespace Zero.WPF.Controls
             DependencyProperty.Register("SelectedTag", typeof(object), typeof(ZeroMarkPanel), new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.BindsTwoWayByDefault));
         public object? SelectedTag { get => GetValue(SelectedTagProperty); set => SetValue(SelectedTagProperty, value); }
 
-        public static readonly DependencyProperty IsAddingModeProperty =
-            DependencyProperty.Register("IsAddingMode", typeof(bool), typeof(ZeroMarkPanel), new PropertyMetadata(false));
-        public bool IsAddingMode { get => (bool)GetValue(IsAddingModeProperty); set => SetValue(IsAddingModeProperty, value); }
+        /// <summary>
+        /// 当前画布操作模式
+        /// </summary>
+        public static readonly DependencyProperty CanvasModeProperty =
+            DependencyProperty.Register("CanvasMode", typeof(MarkCanvasMode), typeof(ZeroMarkPanel),
+                new FrameworkPropertyMetadata(MarkCanvasMode.Select, FrameworkPropertyMetadataOptions.BindsTwoWayByDefault, OnCanvasModeChanged));
 
-        public static readonly DependencyProperty IsPanModeProperty =
-            DependencyProperty.Register("IsPanMode", typeof(bool), typeof(ZeroMarkPanel), new PropertyMetadata(false));
-        public bool IsPanMode { get => (bool)GetValue(IsPanModeProperty); set => SetValue(IsPanModeProperty, value); }
+        public MarkCanvasMode CanvasMode
+        {
+            get { return (MarkCanvasMode)GetValue(CanvasModeProperty); }
+            set { SetValue(CanvasModeProperty, value); }
+        }
 
         public static readonly DependencyProperty ImageSourceProperty =
             DependencyProperty.Register("ImageSource", typeof(ImageSource), typeof(ZeroMarkPanel), new PropertyMetadata(null));
@@ -128,14 +128,10 @@ namespace Zero.WPF.Controls
 
         #endregion
 
-        #region 内部字段
+        #region 内部字段与回调
 
         private ItemsControl? _marksHost;
         private ZeroMarkCanvas? _canvas;
-
-        #endregion
-
-        #region 属性变更回调
 
         private static void OnMarksPropertyChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
         {
@@ -146,10 +142,39 @@ namespace Zero.WPF.Controls
         private void UpdateMarksHost()
         {
             if (_marksHost == null) return;
-
             _marksHost.ItemsSource = Marks;
             if (MarkItemTemplate != null)
                 _marksHost.ItemTemplate = MarkItemTemplate;
+        }
+
+        private static void OnCanvasModeChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
+        {
+            var panel = (ZeroMarkPanel)d;
+            var newMode = (MarkCanvasMode)e.NewValue;
+
+            if (panel._canvas != null)
+            {
+                panel._canvas.CanvasMode = newMode;
+                panel._canvas.Focus();
+            }
+
+            if (newMode == MarkCanvasMode.Delete)
+            {
+                var targetMark = panel._canvas?.SelectedMark;
+                if (targetMark != null)
+                {
+                    if (panel.DeleteCommand?.CanExecute(targetMark) == true)
+                        panel.DeleteCommand.Execute(targetMark);
+                    else if (panel.Marks is IList list && list.Contains(targetMark))
+                        list.Remove(targetMark);
+
+                    if (panel._canvas != null) panel._canvas.SelectedMark = null;
+                    panel.SelectedMark = null;
+                }
+
+                // 删除后切回选择模式
+                panel.CanvasMode = MarkCanvasMode.Select;
+            }
         }
 
         #endregion
@@ -173,13 +198,8 @@ namespace Zero.WPF.Controls
             {
                 _canvas.SetBinding(ZeroMarkCanvas.SelectedMarkProperty, new Binding("SelectedMark") { Source = this, Mode = BindingMode.TwoWay });
                 _canvas.SetBinding(ZeroMarkCanvas.SelectedTagProperty, new Binding("SelectedTag") { Source = this, Mode = BindingMode.TwoWay });
-                _canvas.SetBinding(ZeroMarkCanvas.IsPanModeProperty, new Binding("IsPanMode") { Source = this, Mode = BindingMode.TwoWay });
-                _canvas.SetBinding(ZeroMarkCanvas.IsAddingModeProperty, new Binding("IsAddingMode") { Source = this, Mode = BindingMode.TwoWay });
-
                 _canvas.SetBinding(ZeroMarkCanvas.SelectedTagBrushProperty, new Binding("SelectedTagBrush") { Source = this });
                 _canvas.SetBinding(ZeroMarkCanvas.ImageSourceProperty, new Binding("ImageSource") { Source = this });
-                //_canvas.SetBinding(ZeroMarkCanvas.ImageWidthProperty, new Binding("ImageWidth") { Source = this });
-                //_canvas.SetBinding(ZeroMarkCanvas.ImageHeightProperty, new Binding("ImageHeight") { Source = this });
 
                 _canvas.SetBinding(ZeroMarkCanvas.ShowTagTextProperty, new Binding("ShowTagText") { Source = this });
                 _canvas.SetBinding(ZeroMarkCanvas.ShowIndexProperty, new Binding("ShowIndex") { Source = this });
@@ -187,11 +207,13 @@ namespace Zero.WPF.Controls
                 _canvas.SetBinding(ZeroMarkCanvas.FontSizeProperty, new Binding("FontSize") { Source = this });
                 _canvas.SetBinding(ZeroMarkCanvas.TextBackgroundProperty, new Binding("TextBackground") { Source = this });
 
-                // 核心：直接把画布的创建事件透传给外部
+                // 画布状态绑定（通过 CanvasMode 驱动）
+                _canvas.SetBinding(ZeroMarkCanvas.CanvasModeProperty, new Binding("CanvasMode") { Source = this, Mode = BindingMode.TwoWay });
+
                 _canvas.MarkCreated += (s, mark) => MarkCreated?.Invoke(this, mark);
             }
 
-            // === 工具栏按钮事件绑定 ===
+            // === 工具栏按钮事件（仅保留缩放相关，其余模式已由 RadioButton 绑定驱动） ===
             if (GetTemplateChild("PART_FitToScreenBtn") is ButtonBase btnFit)
                 btnFit.Click += (_, _) => _canvas?.FitToScreen();
 
@@ -200,62 +222,8 @@ namespace Zero.WPF.Controls
 
             if (GetTemplateChild("PART_ZoomOutBtn") is ButtonBase btnZoomOut)
                 btnZoomOut.Click += (_, _) => _canvas?.ZoomOut();
-
-            if (GetTemplateChild("PART_PanBtn") is ButtonBase btnPan)
-            {
-                btnPan.Click += (_, _) =>
-                {
-                    if (_canvas != null)
-                    {
-                        _canvas.IsPanMode = !_canvas.IsPanMode;
-                        _canvas.IsAddingMode = false;
-                        _canvas.Focus();
-                    }
-                };
-            }
-
-            if (GetTemplateChild("PART_DeleteBtn") is ButtonBase btnDelete)
-            {
-                btnDelete.Click += (_, _) =>
-                {
-                    var targetMark = _canvas?.SelectedMark;
-                    if (targetMark != null)
-                    {
-                        if (DeleteCommand?.CanExecute(targetMark) == true)
-                            DeleteCommand.Execute(targetMark);
-                        else if (Marks is IList list && list.Contains(targetMark))
-                            list.Remove(targetMark);
-
-                        if (_canvas != null) _canvas.SelectedMark = null;
-                        SelectedMark = null;
-                    }
-
-                    if (_canvas != null)
-                    {
-                        _canvas.IsAddingMode = false;
-                        _canvas.IsPanMode = false;
-                        _canvas.Focus();
-                    }
-                };
-            }
-
-            if (GetTemplateChild("PART_AddBtn") is ButtonBase btnAdd)
-            {
-                btnAdd.Click += (_, _) =>
-                {
-                    if (_canvas != null)
-                    {
-                        _canvas.IsAddingMode = !_canvas.IsAddingMode;
-                        _canvas.IsPanMode = false;
-                        _canvas.Focus();
-                    }
-                };
-            }
         }
 
-        /// <summary>
-        /// 宿主集合变化时（由 DataTemplate 生成最新的 MarkItem 列表）通知画布重绘
-        /// </summary>
         private void MarksHost_CollectionChanged(object? sender, NotifyCollectionChangedEventArgs e)
         {
             if (_canvas == null) return;

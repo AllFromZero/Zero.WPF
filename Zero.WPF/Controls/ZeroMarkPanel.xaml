@@ -98,28 +98,28 @@
                                     <StackPanel Orientation="Vertical">
                                         <StackPanel Orientation="Vertical">
                                             <!-- 添加按钮 -->
-                                            <local:ZeroRadioButton x:Name="PART_AddBtn" Content="{x:Null}" FontSize="18" IconWidth="20" IconHeight="20" BorderThickness="0" Foreground="LightGray" Background="Transparent">
+                                            <local:ZeroRadioButton x:Name="PART_AddBtn" IsChecked="{Binding CanvasMode, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay, Converter={StaticResource Zero.Converter.EnumToBoolean}, ConverterParameter=Add}" Content="{x:Null}" FontSize="18" IconWidth="20" IconHeight="20" BorderThickness="0" Foreground="LightGray" Background="Transparent">
                                                 <local:ZeroRadioButton.Icon>
                                                     <TextBlock Text="{StaticResource Zero.IconCode.AddTo}" FontFamily="{StaticResource Zero.FontFamily.Icon}" VerticalAlignment="Center" HorizontalAlignment="Center"/>
                                                 </local:ZeroRadioButton.Icon>
                                             </local:ZeroRadioButton>
                                             
                                             <!-- 箭头按钮 -->
-                                            <local:ZeroRadioButton x:Name="PART_SelectBtn" Content="{x:Null}" IsChecked="True" FontSize="18" IconWidth="20" IconHeight="20" BorderThickness="0" Foreground="LightGray" Background="Transparent">
+                                            <local:ZeroRadioButton x:Name="PART_SelectBtn" IsChecked="{Binding CanvasMode, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay, Converter={StaticResource Zero.Converter.EnumToBoolean}, ConverterParameter=Select}" Content="{x:Null}" FontSize="18" IconWidth="20" IconHeight="20" BorderThickness="0" Foreground="LightGray" Background="Transparent">
                                                 <local:ZeroRadioButton.Icon>
                                                     <TextBlock Text="{StaticResource Zero.IconCode.Click}" FontFamily="{StaticResource Zero.FontFamily.Icon}" VerticalAlignment="Center" HorizontalAlignment="Center"/>
                                                 </local:ZeroRadioButton.Icon>
                                             </local:ZeroRadioButton>
 
                                             <!-- 手形拖拽按钮 -->
-                                            <local:ZeroRadioButton x:Name="PART_PanBtn" Content="{x:Null}" FontSize="18" IconWidth="20" IconHeight="20" BorderThickness="0" Foreground="LightGray" Background="Transparent">
+                                            <local:ZeroRadioButton x:Name="PART_PanBtn" IsChecked="{Binding CanvasMode, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay, Converter={StaticResource Zero.Converter.EnumToBoolean}, ConverterParameter=Pan}" Content="{x:Null}" FontSize="18" IconWidth="20" IconHeight="20" BorderThickness="0" Foreground="LightGray" Background="Transparent">
                                                 <local:ZeroRadioButton.Icon>
                                                     <TextBlock Text="{StaticResource Zero.IconCode.TouchPointer}" FontFamily="{StaticResource Zero.FontFamily.Icon}" VerticalAlignment="Center" HorizontalAlignment="Center"/>
                                                 </local:ZeroRadioButton.Icon>
                                             </local:ZeroRadioButton>
 
                                             <!-- 删除按钮 -->
-                                            <local:ZeroRadioButton x:Name="PART_DeleteBtn" Content="{x:Null}" FontSize="18" IconWidth="20" IconHeight="20" BorderThickness="0" Foreground="LightGray" Background="Transparent">
+                                            <local:ZeroRadioButton x:Name="PART_DeleteBtn" IsChecked="{Binding CanvasMode, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay, Converter={StaticResource Zero.Converter.EnumToBoolean}, ConverterParameter=Delete}" Content="{x:Null}" FontSize="18" IconWidth="20" IconHeight="20" BorderThickness="0" Foreground="LightGray" Background="Transparent">
                                                 <local:ZeroRadioButton.Icon>
                                                     <TextBlock Text="{StaticResource Zero.IconCode.Delete}" FontFamily="{StaticResource Zero.FontFamily.Icon}" VerticalAlignment="Center" HorizontalAlignment="Center"/>
                                                 </local:ZeroRadioButton.Icon>

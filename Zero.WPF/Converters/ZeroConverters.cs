@@ -49,5 +49,10 @@ namespace Zero.WPF.Converters
         /// 或转换器
         /// </summary>
         public static OrMultiConverter OrConverter { get; } = new OrMultiConverter();
+        
+        /// <summary>
+        /// 枚举值转换Bool
+        /// </summary>
+        public static EnumToBooleanConverter EnumToBooleanConverter { get; } = new EnumToBooleanConverter();
     }
 }
