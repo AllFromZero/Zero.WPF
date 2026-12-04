@@ -835,13 +835,6 @@ namespace Zero.WPF.Core.MVVM
         }
 
         /// <summary>
-        /// 上传
-        /// </summary>
-        protected virtual void OnUpload(object? sender)
-        {
-        }
-
-        /// <summary>
         /// 下载
         /// </summary>
         protected virtual void OnDownload(object? sender)

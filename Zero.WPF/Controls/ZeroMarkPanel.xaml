@@ -21,7 +21,7 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="{x:Type local:ZeroMarkPanel}">
-                    <Grid Background="#1E1E1E">
+                    <Grid Background="{TemplateBinding Background}">
                         <DockPanel>
                             <!-- 顶部标签区 -->
                             <Border x:Name="PART_TagContainer" 
@@ -46,13 +46,13 @@
                                     </ListBox.ItemsPanel>
                                     <ListBox.ItemContainerStyle>
                                         <Style TargetType="ListBoxItem">
-                                            <Setter Property="Margin" Value="2"/>
+                                            <Setter Property="Margin" Value="0"/>
                                             <Setter Property="Padding" Value="0"/>
                                             <Setter Property="Cursor" Value="Hand"/>
                                             <Setter Property="Template">
                                                 <Setter.Value>
                                                     <ControlTemplate TargetType="ListBoxItem">
-                                                        <Border x:Name="Bd" Background="Transparent" CornerRadius="3" Padding="2">
+                                                        <Border x:Name="Bd" Background="Transparent" CornerRadius="5" Padding="0">
                                                             <ContentPresenter/>
                                                         </Border>
                                                         <ControlTemplate.Triggers>

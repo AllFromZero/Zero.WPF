@@ -1,5 +1,10 @@
 # 更新记录
 
+## v1.0.21
+
+- 标记面板背景色绑定控件背景色
+- 删除ZeroViewModel中冗余的OnUpload函数，保留异步上传的函数。
+
 ## v1.0.20 2026.12.04
 
 - 添加OpenFile和OpenFolder命令
