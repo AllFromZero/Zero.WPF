@@ -53,7 +53,7 @@ namespace Test
 
         public ObservableCollection<string> Tags { get; } = new() { "A", "B", "C" };
 
-        [ObservableProperty] public partial string? SelectedTag { get; set; }
+        [ObservableProperty] public partial string? SelectedTag { get; set; } = "A";
         [ObservableProperty] public partial MarkItem? SelectedMark { get; set; }
 
         public MarkPanelTestVM()

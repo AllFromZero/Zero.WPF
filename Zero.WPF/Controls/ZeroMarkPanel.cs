@@ -24,135 +24,389 @@ namespace Zero.WPF.Controls
             DefaultStyleKeyProperty.OverrideMetadata(typeof(ZeroMarkPanel), new FrameworkPropertyMetadata(typeof(ZeroMarkPanel)));
         }
 
+        /// <summary>
+        /// 初始化 <see cref="ZeroMarkPanel"/> 类的新实例。
+        /// </summary>
         public ZeroMarkPanel() { }
 
+        #region Events
+
         /// <summary>
-        /// 当画布产生新的标记时触发（供外部 ViewModel 捕获并处理）
+        /// 当画布产生新的标记时触发（供外部 ViewModel 捕获并处理）。
         /// </summary>
         public event EventHandler<MarkItem>? MarkCreated;
 
-        #region 依赖属性
+        #endregion
 
-        public static readonly DependencyProperty SelectedTagBrushProperty =
-            DependencyProperty.Register("SelectedTagBrush", typeof(Brush), typeof(ZeroMarkPanel), new PropertyMetadata(Brushes.LimeGreen));
-        public Brush SelectedTagBrush { get => (Brush)GetValue(SelectedTagBrushProperty); set => SetValue(SelectedTagBrushProperty, value); }
-
-        public static readonly DependencyProperty IsShowToolbarProperty =
-            DependencyProperty.Register("IsShowToolbar", typeof(bool), typeof(ZeroMarkPanel), new PropertyMetadata(true));
-        public bool IsShowToolbar { get => (bool)GetValue(IsShowToolbarProperty); set => SetValue(IsShowToolbarProperty, value); }
-
-        public static readonly DependencyProperty IsShowTagBarProperty =
-            DependencyProperty.Register("IsShowTagBar", typeof(bool), typeof(ZeroMarkPanel), new PropertyMetadata(true));
-        public bool IsShowTagBar { get => (bool)GetValue(IsShowTagBarProperty); set => SetValue(IsShowTagBarProperty, value); }
-
-        public static readonly DependencyProperty ToolbarHorizontalAlignmentProperty =
-            DependencyProperty.Register("ToolbarHorizontalAlignment", typeof(HorizontalAlignment), typeof(ZeroMarkPanel), new PropertyMetadata(HorizontalAlignment.Left));
-        public HorizontalAlignment ToolbarHorizontalAlignment { get => (HorizontalAlignment)GetValue(ToolbarHorizontalAlignmentProperty); set => SetValue(ToolbarHorizontalAlignmentProperty, value); }
-
-        public static readonly DependencyProperty ToolbarVerticalAlignmentProperty =
-            DependencyProperty.Register("ToolbarVerticalAlignment", typeof(VerticalAlignment), typeof(ZeroMarkPanel), new PropertyMetadata(VerticalAlignment.Top));
-        public VerticalAlignment ToolbarVerticalAlignment { get => (VerticalAlignment)GetValue(ToolbarVerticalAlignmentProperty); set => SetValue(ToolbarVerticalAlignmentProperty, value); }
-
-        public static readonly DependencyProperty MarksProperty =
-            DependencyProperty.Register("Marks", typeof(IEnumerable), typeof(ZeroMarkPanel), new PropertyMetadata(null, OnMarksPropertyChanged));
-        public IEnumerable? Marks { get => (IEnumerable?)GetValue(MarksProperty); set => SetValue(MarksProperty, value); }
-
-        public static readonly DependencyProperty MarkItemTemplateProperty =
-            DependencyProperty.Register("MarkItemTemplate", typeof(DataTemplate), typeof(ZeroMarkPanel), new PropertyMetadata(null, OnMarksPropertyChanged));
-        public DataTemplate? MarkItemTemplate { get => (DataTemplate?)GetValue(MarkItemTemplateProperty); set => SetValue(MarkItemTemplateProperty, value); }
-
-        public static readonly DependencyProperty TagsProperty =
-            DependencyProperty.Register("Tags", typeof(IEnumerable), typeof(ZeroMarkPanel), new PropertyMetadata(null));
-        public IEnumerable? Tags { get => (IEnumerable?)GetValue(TagsProperty); set => SetValue(TagsProperty, value); }
-
-        public static readonly DependencyProperty TagTemplateProperty =
-            DependencyProperty.Register("TagTemplate", typeof(DataTemplate), typeof(ZeroMarkPanel), new PropertyMetadata(null));
-        public DataTemplate? TagTemplate { get => (DataTemplate?)GetValue(TagTemplateProperty); set => SetValue(TagTemplateProperty, value); }
-
-        public static readonly DependencyProperty SelectedMarkProperty =
-            DependencyProperty.Register("SelectedMark", typeof(MarkItem), typeof(ZeroMarkPanel), new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.BindsTwoWayByDefault));
-        public MarkItem? SelectedMark { get => (MarkItem?)GetValue(SelectedMarkProperty); set => SetValue(SelectedMarkProperty, value); }
-
-        public static readonly DependencyProperty SelectedTagProperty =
-            DependencyProperty.Register("SelectedTag", typeof(object), typeof(ZeroMarkPanel), new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.BindsTwoWayByDefault));
-        public object? SelectedTag { get => GetValue(SelectedTagProperty); set => SetValue(SelectedTagProperty, value); }
+        #region Dependency Properties
 
         /// <summary>
-        /// 当前画布操作模式
+        /// 选中标签画刷属性委托。
         /// </summary>
-        public static readonly DependencyProperty CanvasModeProperty =
-            DependencyProperty.Register("CanvasMode", typeof(MarkCanvasMode), typeof(ZeroMarkPanel),
-                new FrameworkPropertyMetadata(MarkCanvasMode.Select, FrameworkPropertyMetadataOptions.BindsTwoWayByDefault, OnCanvasModeChanged));
+        public static readonly DependencyProperty SelectedTagBrushProperty =
+            DependencyProperty.Register(nameof(SelectedTagBrush), typeof(Brush), typeof(ZeroMarkPanel), new PropertyMetadata(Brushes.LimeGreen));
 
-        public MarkCanvasMode CanvasMode
+        /// <summary>
+        /// 获取或设置选中标签画刷。
+        /// </summary>
+        public Brush SelectedTagBrush
         {
-            get { return (MarkCanvasMode)GetValue(CanvasModeProperty); }
-            set { SetValue(CanvasModeProperty, value); }
+            get => (Brush)GetValue(SelectedTagBrushProperty);
+            set => SetValue(SelectedTagBrushProperty, value);
         }
 
+        /// <summary>
+        /// 是否显示工具栏属性委托。
+        /// </summary>
+        public static readonly DependencyProperty IsShowToolbarProperty =
+            DependencyProperty.Register(nameof(IsShowToolbar), typeof(bool), typeof(ZeroMarkPanel), new PropertyMetadata(true));
+
+        /// <summary>
+        /// 获取或设置是否显示工具栏。
+        /// </summary>
+        public bool IsShowToolbar
+        {
+            get => (bool)GetValue(IsShowToolbarProperty);
+            set => SetValue(IsShowToolbarProperty, value);
+        }
+
+        /// <summary>
+        /// 是否显示标签栏属性委托。
+        /// </summary>
+        public static readonly DependencyProperty IsShowTagBarProperty =
+            DependencyProperty.Register(nameof(IsShowTagBar), typeof(bool), typeof(ZeroMarkPanel), new PropertyMetadata(true));
+
+        /// <summary>
+        /// 获取或设置是否显示标签栏。
+        /// </summary>
+        public bool IsShowTagBar
+        {
+            get => (bool)GetValue(IsShowTagBarProperty);
+            set => SetValue(IsShowTagBarProperty, value);
+        }
+
+        /// <summary>
+        /// 工具栏水平对齐方式属性委托。
+        /// </summary>
+        public static readonly DependencyProperty ToolbarHorizontalAlignmentProperty =
+            DependencyProperty.Register(nameof(ToolbarHorizontalAlignment), typeof(HorizontalAlignment), typeof(ZeroMarkPanel), new PropertyMetadata(HorizontalAlignment.Left));
+
+        /// <summary>
+        /// 获取或设置工具栏水平对齐方式。
+        /// </summary>
+        public HorizontalAlignment ToolbarHorizontalAlignment
+        {
+            get => (HorizontalAlignment)GetValue(ToolbarHorizontalAlignmentProperty);
+            set => SetValue(ToolbarHorizontalAlignmentProperty, value);
+        }
+
+        /// <summary>
+        /// 工具栏垂直对齐方式属性委托。
+        /// </summary>
+        public static readonly DependencyProperty ToolbarVerticalAlignmentProperty =
+            DependencyProperty.Register(nameof(ToolbarVerticalAlignment), typeof(VerticalAlignment), typeof(ZeroMarkPanel), new PropertyMetadata(VerticalAlignment.Top));
+
+        /// <summary>
+        /// 获取或设置工具栏垂直对齐方式。
+        /// </summary>
+        public VerticalAlignment ToolbarVerticalAlignment
+        {
+            get => (VerticalAlignment)GetValue(ToolbarVerticalAlignmentProperty);
+            set => SetValue(ToolbarVerticalAlignmentProperty, value);
+        }
+
+        /// <summary>
+        /// 标记集合属性委托。
+        /// </summary>
+        public static readonly DependencyProperty MarksProperty =
+            DependencyProperty.Register(nameof(Marks), typeof(IEnumerable), typeof(ZeroMarkPanel), new PropertyMetadata(null, OnMarksPropertyChanged));
+
+        /// <summary>
+        /// 获取或设置标记集合。
+        /// </summary>
+        public IEnumerable? Marks
+        {
+            get => (IEnumerable?)GetValue(MarksProperty);
+            set => SetValue(MarksProperty, value);
+        }
+
+        /// <summary>
+        /// 标记模板属性委托。
+        /// </summary>
+        public static readonly DependencyProperty MarkItemTemplateProperty =
+            DependencyProperty.Register(nameof(MarkItemTemplate), typeof(DataTemplate), typeof(ZeroMarkPanel), new PropertyMetadata(null, OnMarksPropertyChanged));
+
+        /// <summary>
+        /// 获取或设置标记模板。
+        /// </summary>
+        public DataTemplate? MarkItemTemplate
+        {
+            get => (DataTemplate?)GetValue(MarkItemTemplateProperty);
+            set => SetValue(MarkItemTemplateProperty, value);
+        }
+
+        /// <summary>
+        /// 标签集合属性委托。
+        /// </summary>
+        public static readonly DependencyProperty TagsProperty =
+            DependencyProperty.Register(nameof(Tags), typeof(IEnumerable), typeof(ZeroMarkPanel), new PropertyMetadata(null));
+
+        /// <summary>
+        /// 获取或设置标签集合。
+        /// </summary>
+        public IEnumerable? Tags
+        {
+            get => (IEnumerable?)GetValue(TagsProperty);
+            set => SetValue(TagsProperty, value);
+        }
+
+        /// <summary>
+        /// 标签模板属性委托。
+        /// </summary>
+        public static readonly DependencyProperty TagTemplateProperty =
+            DependencyProperty.Register(nameof(TagTemplate), typeof(DataTemplate), typeof(ZeroMarkPanel), new PropertyMetadata(null));
+
+        /// <summary>
+        /// 获取或设置标签模板。
+        /// </summary>
+        public DataTemplate? TagTemplate
+        {
+            get => (DataTemplate?)GetValue(TagTemplateProperty);
+            set => SetValue(TagTemplateProperty, value);
+        }
+
+        /// <summary>
+        /// 当前选中标记属性委托。
+        /// </summary>
+        public static readonly DependencyProperty SelectedMarkProperty =
+            DependencyProperty.Register(nameof(SelectedMark), typeof(MarkItem), typeof(ZeroMarkPanel),
+                new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.BindsTwoWayByDefault));
+
+        /// <summary>
+        /// 获取或设置当前选中标记。
+        /// </summary>
+        public MarkItem? SelectedMark
+        {
+            get => (MarkItem?)GetValue(SelectedMarkProperty);
+            set => SetValue(SelectedMarkProperty, value);
+        }
+
+        /// <summary>
+        /// 当前选中的标签属性委托。
+        /// </summary>
+        public static readonly DependencyProperty SelectedTagProperty =
+            DependencyProperty.Register(nameof(SelectedTag), typeof(object), typeof(ZeroMarkPanel),
+                new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.BindsTwoWayByDefault));
+
+        /// <summary>
+        /// 获取或设置当前选中的标签。
+        /// </summary>
+        public object? SelectedTag
+        {
+            get => GetValue(SelectedTagProperty);
+            set => SetValue(SelectedTagProperty, value);
+        }
+
+        /// <summary>
+        /// 当前画布操作模式属性委托。
+        /// </summary>
+        public static readonly DependencyProperty CanvasModeProperty =
+            DependencyProperty.Register(nameof(CanvasMode), typeof(MarkCanvasMode), typeof(ZeroMarkPanel),
+                new FrameworkPropertyMetadata(MarkCanvasMode.Select, FrameworkPropertyMetadataOptions.BindsTwoWayByDefault, OnCanvasModeChanged));
+
+        /// <summary>
+        /// 获取或设置当前画布操作模式。
+        /// </summary>
+        public MarkCanvasMode CanvasMode
+        {
+            get => (MarkCanvasMode)GetValue(CanvasModeProperty);
+            set => SetValue(CanvasModeProperty, value);
+        }
+
+        /// <summary>
+        /// 底图属性委托。
+        /// </summary>
         public static readonly DependencyProperty ImageSourceProperty =
-            DependencyProperty.Register("ImageSource", typeof(ImageSource), typeof(ZeroMarkPanel), new PropertyMetadata(null));
-        public ImageSource? ImageSource { get => (ImageSource?)GetValue(ImageSourceProperty); set => SetValue(ImageSourceProperty, value); }
+            DependencyProperty.Register(nameof(ImageSource), typeof(ImageSource), typeof(ZeroMarkPanel), new PropertyMetadata(null));
 
+        /// <summary>
+        /// 获取或设置底图。
+        /// </summary>
+        public ImageSource? ImageSource
+        {
+            get => (ImageSource?)GetValue(ImageSourceProperty);
+            set => SetValue(ImageSourceProperty, value);
+        }
+
+        /// <summary>
+        /// 底图宽度属性委托。
+        /// </summary>
         public static readonly DependencyProperty ImageWidthProperty =
-            DependencyProperty.Register("ImageWidth", typeof(double), typeof(ZeroMarkPanel), new PropertyMetadata(0d));
-        public double ImageWidth { get => (double)GetValue(ImageWidthProperty); set => SetValue(ImageWidthProperty, value); }
+            DependencyProperty.Register(nameof(ImageWidth), typeof(double), typeof(ZeroMarkPanel), new PropertyMetadata(0d));
 
+        /// <summary>
+        /// 获取或设置底图宽度。
+        /// </summary>
+        public double ImageWidth
+        {
+            get => (double)GetValue(ImageWidthProperty);
+            set => SetValue(ImageWidthProperty, value);
+        }
+
+        /// <summary>
+        /// 底图高度属性委托。
+        /// </summary>
         public static readonly DependencyProperty ImageHeightProperty =
-            DependencyProperty.Register("ImageHeight", typeof(double), typeof(ZeroMarkPanel), new PropertyMetadata(0d));
-        public double ImageHeight { get => (double)GetValue(ImageHeightProperty); set => SetValue(ImageHeightProperty, value); }
+            DependencyProperty.Register(nameof(ImageHeight), typeof(double), typeof(ZeroMarkPanel), new PropertyMetadata(0d));
 
+        /// <summary>
+        /// 获取或设置底图高度。
+        /// </summary>
+        public double ImageHeight
+        {
+            get => (double)GetValue(ImageHeightProperty);
+            set => SetValue(ImageHeightProperty, value);
+        }
+
+        /// <summary>
+        /// 是否显示标签文本属性委托。
+        /// </summary>
         public static readonly DependencyProperty ShowTagTextProperty =
-            DependencyProperty.Register("ShowTagText", typeof(bool), typeof(ZeroMarkPanel), new PropertyMetadata(true));
-        public bool ShowTagText { get => (bool)GetValue(ShowTagTextProperty); set => SetValue(ShowTagTextProperty, value); }
+            DependencyProperty.Register(nameof(ShowTagText), typeof(bool), typeof(ZeroMarkPanel), new PropertyMetadata(true));
 
+        /// <summary>
+        /// 获取或设置是否显示标签文本。
+        /// </summary>
+        public bool ShowTagText
+        {
+            get => (bool)GetValue(ShowTagTextProperty);
+            set => SetValue(ShowTagTextProperty, value);
+        }
+
+        /// <summary>
+        /// 是否显示编号属性委托。
+        /// </summary>
         public static readonly DependencyProperty ShowIndexProperty =
-            DependencyProperty.Register("ShowIndex", typeof(bool), typeof(ZeroMarkPanel), new PropertyMetadata(false));
-        public bool ShowIndex { get => (bool)GetValue(ShowIndexProperty); set => SetValue(ShowIndexProperty, value); }
+            DependencyProperty.Register(nameof(ShowIndex), typeof(bool), typeof(ZeroMarkPanel), new PropertyMetadata(false));
 
+        /// <summary>
+        /// 获取或设置是否显示编号。
+        /// </summary>
+        public bool ShowIndex
+        {
+            get => (bool)GetValue(ShowIndexProperty);
+            set => SetValue(ShowIndexProperty, value);
+        }
+
+        /// <summary>
+        /// 是否显示ID属性委托。
+        /// </summary>
         public static readonly DependencyProperty ShowIdProperty =
-            DependencyProperty.Register("ShowId", typeof(bool), typeof(ZeroMarkPanel), new PropertyMetadata(false));
-        public bool ShowId { get => (bool)GetValue(ShowIdProperty); set => SetValue(ShowIdProperty, value); }
+            DependencyProperty.Register(nameof(ShowId), typeof(bool), typeof(ZeroMarkPanel), new PropertyMetadata(false));
 
+        /// <summary>
+        /// 获取或设置是否显示ID。
+        /// </summary>
+        public bool ShowId
+        {
+            get => (bool)GetValue(ShowIdProperty);
+            set => SetValue(ShowIdProperty, value);
+        }
+
+        /// <summary>
+        /// 字体大小属性委托。
+        /// </summary>
         public static readonly DependencyProperty FontSizeProperty =
-            DependencyProperty.Register("FontSize", typeof(double), typeof(ZeroMarkPanel), new PropertyMetadata(12d));
-        public double FontSize { get => (double)GetValue(FontSizeProperty); set => SetValue(FontSizeProperty, value); }
+            DependencyProperty.Register(nameof(FontSize), typeof(double), typeof(ZeroMarkPanel), new PropertyMetadata(12d));
 
+        /// <summary>
+        /// 获取或设置字体大小。
+        /// </summary>
+        public double FontSize
+        {
+            get => (double)GetValue(FontSizeProperty);
+            set => SetValue(FontSizeProperty, value);
+        }
+
+        /// <summary>
+        /// 文本背景色属性委托。
+        /// </summary>
         public static readonly DependencyProperty TextBackgroundProperty =
-            DependencyProperty.Register("TextBackground", typeof(Brush), typeof(ZeroMarkPanel), new PropertyMetadata(Brushes.Transparent));
-        public Brush TextBackground { get => (Brush)GetValue(TextBackgroundProperty); set => SetValue(TextBackgroundProperty, value); }
+            DependencyProperty.Register(nameof(TextBackground), typeof(Brush), typeof(ZeroMarkPanel), new PropertyMetadata(Brushes.Transparent));
 
+        /// <summary>
+        /// 获取或设置文本背景色。
+        /// </summary>
+        public Brush TextBackground
+        {
+            get => (Brush)GetValue(TextBackgroundProperty);
+            set => SetValue(TextBackgroundProperty, value);
+        }
+
+        /// <summary>
+        /// 删除命令属性委托。
+        /// </summary>
         public static readonly DependencyProperty DeleteCommandProperty =
-            DependencyProperty.Register("DeleteCommand", typeof(ICommand), typeof(ZeroMarkPanel), new PropertyMetadata(null));
-        public ICommand? DeleteCommand { get => (ICommand?)GetValue(DeleteCommandProperty); set => SetValue(DeleteCommandProperty, value); }
+            DependencyProperty.Register(nameof(DeleteCommand), typeof(ICommand), typeof(ZeroMarkPanel), new PropertyMetadata(null));
+
+        /// <summary>
+        /// 获取或设置删除命令。
+        /// </summary>
+        public ICommand? DeleteCommand
+        {
+            get => (ICommand?)GetValue(DeleteCommandProperty);
+            set => SetValue(DeleteCommandProperty, value);
+        }
 
         #endregion
 
-        #region 内部字段与回调
+        #region Internal Fields
 
+        /// <summary>
+        /// 隐藏的宿主 ItemsControl，用于将业务数据转换为 MarkItem 集合。
+        /// </summary>
         private ItemsControl? _marksHost;
+
+        /// <summary>
+        /// 底层的核心画布。
+        /// </summary>
         private ZeroMarkCanvas? _canvas;
 
+        #endregion
+
+        #region Property Callbacks
+
+        /// <summary>
+        /// 标记集合或模板属性变更回调，同步更新隐藏宿主的数据源。
+        /// </summary>
         private static void OnMarksPropertyChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
         {
-            var panel = (ZeroMarkPanel)d;
-            panel.UpdateMarksHost();
+            if (d is ZeroMarkPanel panel)
+                panel.UpdateMarksHost();
         }
 
+        /// <summary>
+        /// 更新隐藏宿主的绑定源与模板。
+        /// </summary>
         private void UpdateMarksHost()
         {
-            if (_marksHost == null) return;
+            if (_marksHost is null) return;
+
             _marksHost.ItemsSource = Marks;
-            if (MarkItemTemplate != null)
+            if (MarkItemTemplate is not null)
                 _marksHost.ItemTemplate = MarkItemTemplate;
         }
 
+        /// <summary>
+        /// 操作模式变更回调，同步画布状态并处理删除逻辑。
+        /// </summary>
         private static void OnCanvasModeChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
         {
-            var panel = (ZeroMarkPanel)d;
+            if (d is not ZeroMarkPanel panel) return;
+
             var newMode = (MarkCanvasMode)e.NewValue;
 
-            if (panel._canvas != null)
+            if (panel._canvas is not null)
             {
                 panel._canvas.CanvasMode = newMode;
                 panel._canvas.Focus();
@@ -161,26 +415,27 @@ namespace Zero.WPF.Controls
             if (newMode == MarkCanvasMode.Delete)
             {
                 var targetMark = panel._canvas?.SelectedMark;
-                if (targetMark != null)
+                if (targetMark is not null)
                 {
                     if (panel.DeleteCommand?.CanExecute(targetMark) == true)
                         panel.DeleteCommand.Execute(targetMark);
                     else if (panel.Marks is IList list && list.Contains(targetMark))
                         list.Remove(targetMark);
 
-                    if (panel._canvas != null) panel._canvas.SelectedMark = null;
+                    if (panel._canvas is not null) panel._canvas.SelectedMark = null;
                     panel.SelectedMark = null;
                 }
 
-                // 删除后切回选择模式
+                // 删除完成后，自动切回选择模式
                 panel.CanvasMode = MarkCanvasMode.Select;
             }
         }
 
         #endregion
 
-        #region 重写与事件
+        #region Template Overrides
 
+        /// <inheritdoc/>
         public override void OnApplyTemplate()
         {
             base.OnApplyTemplate();
@@ -188,32 +443,30 @@ namespace Zero.WPF.Controls
             _canvas = GetTemplateChild("PART_Canvas") as ZeroMarkCanvas;
             _marksHost = GetTemplateChild("PART_MarksHost") as ItemsControl;
 
-            if (_marksHost != null)
+            if (_marksHost is not null)
             {
                 UpdateMarksHost();
                 ((INotifyCollectionChanged)_marksHost.Items).CollectionChanged += MarksHost_CollectionChanged;
             }
 
-            if (_canvas != null)
+            if (_canvas is not null)
             {
-                _canvas.SetBinding(ZeroMarkCanvas.SelectedMarkProperty, new Binding("SelectedMark") { Source = this, Mode = BindingMode.TwoWay });
-                _canvas.SetBinding(ZeroMarkCanvas.SelectedTagProperty, new Binding("SelectedTag") { Source = this, Mode = BindingMode.TwoWay });
-                _canvas.SetBinding(ZeroMarkCanvas.SelectedTagBrushProperty, new Binding("SelectedTagBrush") { Source = this });
-                _canvas.SetBinding(ZeroMarkCanvas.ImageSourceProperty, new Binding("ImageSource") { Source = this });
+                _canvas.SetBinding(ZeroMarkCanvas.SelectedMarkProperty, new Binding(nameof(SelectedMark)) { Source = this, Mode = BindingMode.TwoWay });
+                _canvas.SetBinding(ZeroMarkCanvas.SelectedTagProperty, new Binding(nameof(SelectedTag)) { Source = this, Mode = BindingMode.TwoWay });
+                _canvas.SetBinding(ZeroMarkCanvas.SelectedTagBrushProperty, new Binding(nameof(SelectedTagBrush)) { Source = this });
+                _canvas.SetBinding(ZeroMarkCanvas.ImageSourceProperty, new Binding(nameof(ImageSource)) { Source = this });
 
-                _canvas.SetBinding(ZeroMarkCanvas.ShowTagTextProperty, new Binding("ShowTagText") { Source = this });
-                _canvas.SetBinding(ZeroMarkCanvas.ShowIndexProperty, new Binding("ShowIndex") { Source = this });
-                _canvas.SetBinding(ZeroMarkCanvas.ShowIdProperty, new Binding("ShowId") { Source = this });
-                _canvas.SetBinding(ZeroMarkCanvas.FontSizeProperty, new Binding("FontSize") { Source = this });
-                _canvas.SetBinding(ZeroMarkCanvas.TextBackgroundProperty, new Binding("TextBackground") { Source = this });
+                _canvas.SetBinding(ZeroMarkCanvas.ShowTagTextProperty, new Binding(nameof(ShowTagText)) { Source = this });
+                _canvas.SetBinding(ZeroMarkCanvas.ShowIndexProperty, new Binding(nameof(ShowIndex)) { Source = this });
+                _canvas.SetBinding(ZeroMarkCanvas.ShowIdProperty, new Binding(nameof(ShowId)) { Source = this });
+                _canvas.SetBinding(ZeroMarkCanvas.FontSizeProperty, new Binding(nameof(FontSize)) { Source = this });
+                _canvas.SetBinding(ZeroMarkCanvas.TextBackgroundProperty, new Binding(nameof(TextBackground)) { Source = this });
 
-                // 画布状态绑定（通过 CanvasMode 驱动）
-                _canvas.SetBinding(ZeroMarkCanvas.CanvasModeProperty, new Binding("CanvasMode") { Source = this, Mode = BindingMode.TwoWay });
+                _canvas.SetBinding(ZeroMarkCanvas.CanvasModeProperty, new Binding(nameof(CanvasMode)) { Source = this, Mode = BindingMode.TwoWay });
 
-                _canvas.MarkCreated += (s, mark) => MarkCreated?.Invoke(this, mark);
+                _canvas.MarkCreated += (_, mark) => MarkCreated?.Invoke(this, mark);
             }
 
-            // === 工具栏按钮事件（仅保留缩放相关，其余模式已由 RadioButton 绑定驱动） ===
             if (GetTemplateChild("PART_FitToScreenBtn") is ButtonBase btnFit)
                 btnFit.Click += (_, _) => _canvas?.FitToScreen();
 
@@ -224,10 +477,18 @@ namespace Zero.WPF.Controls
                 btnZoomOut.Click += (_, _) => _canvas?.ZoomOut();
         }
 
+        #endregion
+
+        #region Event Handlers
+
+        /// <summary>
+        /// 隐藏宿主的集合变更时触发，提取出生成的 MarkItem 并赋给底层画布。
+        /// </summary>
         private void MarksHost_CollectionChanged(object? sender, NotifyCollectionChangedEventArgs e)
         {
-            if (_canvas == null) return;
-            var internalMarks = _marksHost.Items.OfType<MarkItem>().ToList();
+            if (_canvas is null) return;
+
+            var internalMarks = _marksHost?.Items.OfType<MarkItem>().ToList() ?? [];
             _canvas.Marks = internalMarks;
         }
 
