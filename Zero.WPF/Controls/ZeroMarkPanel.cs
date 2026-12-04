@@ -212,7 +212,7 @@ namespace Zero.WPF.Controls
         /// </summary>
         public static readonly DependencyProperty CanvasModeProperty =
             DependencyProperty.Register(nameof(CanvasMode), typeof(MarkCanvasMode), typeof(ZeroMarkPanel),
-                new FrameworkPropertyMetadata(MarkCanvasMode.Select, FrameworkPropertyMetadataOptions.BindsTwoWayByDefault, OnCanvasModeChanged));
+                new FrameworkPropertyMetadata(MarkCanvasMode.Pan, FrameworkPropertyMetadataOptions.BindsTwoWayByDefault, OnCanvasModeChanged));
 
         /// <summary>
         /// 获取或设置当前画布操作模式。

@@ -4,8 +4,11 @@
 
 - 标记面板背景色绑定控件背景色
 - 删除ZeroViewModel中冗余的OnUpload函数，保留异步上传的函数。
+- 标记面板默认操作模式改为拖拽
 
 ## v1.0.20 2026.12.04
+
+![ZeroMarkPanel](Docs/Images/ZeroMarkPanel.png)
 
 - 添加OpenFile和OpenFolder命令
 - 添加ZeroMarkCanvas、ZeroMarkPanel、MarkItem等标记控件及相关枚举和数据模型
