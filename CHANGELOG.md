@@ -1,8 +1,10 @@
 # 更新记录
 
-## v1.0.20
+## v1.0.20 2026.12.04
 
 - 添加OpenFile和OpenFolder命令
+- 添加ZeroMarkCanvas、ZeroMarkPanel、MarkItem等标记控件及相关枚举和数据模型
+- 增加EnumToBooleanConverter，用户将枚举值转换成对应的bool。
 
 ## v1.0.19 2026.10.24
 

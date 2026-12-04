@@ -6,6 +6,7 @@ WPF控件库
 | :--------------------------- | :------------- |
 | [Controls](#zerowpfcontrols) | 自定义控件控件 |
 | [Core](#zerowpfcore)         | 核心资源集合   |
+| [Models](#zerowpfmodels)     | 模型数据       |
 | [Resource](#zerowpfresource) | 嵌入的资源集合 |
 | [Themes](#themes)            | 资源入库       |
 
@@ -38,6 +39,15 @@ WPF控件库
 ### [ZeroLabel](Docs/ZeroLabel.md)
 
 标签控件，在WPF基础控件的基础上增加圆角等属性。
+
+### [ZeroMarkCanvas](Docs/ZeroMarkCanvas.md)
+
+标记画布，用于对图片进行标记使用，可配合[ZeroMarkPanel](#zeromarkcanvas)使用。
+
+### [ZeroMarkPanel](Docs/ZeroMarkPanel.md)
+
+![ZeroMarkPanel](/Docs/Images/ZeroMarkPanel.png)
+对[ZeroMarkCanvas](#zeromarkcanvas)的封装使用，可用于WPF绑定数据和交互，预制了基本操作选项等操作。
 
 ### [ZeroNavigationBar](Docs/ZeroNavigationBar.md)
 
@@ -103,6 +113,13 @@ ConverterParameter配置为Invert时，会将bool值取反再转换。
 |  false  | Visibility.Collapsed |  Visibility.Visible  |
 |  null   |  Visibility.Hidden   |  Visibility.Hidden   |
 
+### EnumToBooleanConverter
+
+用于 `RadioButton` 与枚举属性的双向绑定。
+
+- **正向**：判断绑定的枚举值是否等于 `ConverterParameter` 传入的字符串。
+- **反向**：当 `IsChecked` 为 `true` 时，将 `ConverterParameter` 转化为枚举返回给源属性。
+
 ### GenderConverter
 
 性别转换器。
@@ -135,6 +152,16 @@ int值转换为十六进制字符串，默认添加“0x”字符。
 
 枚举类型资源
 
+#### DragKind
+
+配合[ZeroMarkCanvas](ZeroMarkCanvas.md)底层画布内部的拖拽状态机枚举（基本无需外部关心）。
+
+| 枚举值 | 说明 |
+| :--- | :--- |
+| `None`, `Pan`, `MoveMark` | 无操作、平移画布、移动标记框 |
+| `ResizeLeft`, `ResizeRight`, `ResizeTop`, `ResizeBottom` | 四边缩放 |
+| `ResizeTopLeft`, `ResizeTopRight`, `ResizeBottomLeft`, `ResizeBottomRight` | 四角缩放 |
+
 #### IconVariant
 
 图标样式。
@@ -144,6 +171,28 @@ int值转换为十六进制字符串，默认添加“0x”字符。
 | Normal   | 正常样式，一般时WPF基础控件自带的样式 |
 | Hidden   | 隐藏图标                              |
 | OnlyIcon | 仅显示图标                            |
+
+### MarkCanvasMode
+
+画布当前的操作模式。
+用于配合标记[ZeroMarkPanel](ZeroMarkPanel.md)的编辑模式。
+
+| 枚举值 | 说明 |
+| :--- | :--- |
+| `Select` (0) | 选择/编辑模式（默认），可拖拽手柄、缩放、移动框。 |
+| `Add` (1) | 添加标记模式，鼠标变成十字，可拉框新增。 |
+| `Pan` (2) | 手形平移模式，鼠标变成手形，拖拽平移底图。 |
+| `Delete` (3) | 删除操作，点击后立刻删除当前选中的框并自动切回 `Select`。 |
+
+### MarkShape
+
+配合[ZeroMarkCanvas](ZeroMarkCanvas.md)的标记形状（预留给未来扩展）。
+
+| 枚举值 | 说明 |
+| :--- | :--- |
+| `Rectangle` (0) | 矩形（当前默认支持）。 |
+| `Circle` (1) | 圆形。 |
+| `Polygon` (2) | 多边形。 |
 
 #### RotationDirection
 
@@ -191,6 +240,14 @@ WPF项目MVVM相关基础配置类型。
 
 试图模型基类。
 详见：[ZeroViewModel.md](/Docs/ZeroViewModel.md)
+
+## Zero.WPF.Models
+
+WPF相关的一些数据模型。
+
+### [MarkItem](Docs/MarkItem.md)
+
+标记数据模型，配合[ZeroMarkCanvas](ZeroMarkCanvas.md)和[ZeroMarkPanel](ZeroMarkPanel.md)的使用，是默认数据模型，外部传入的转换成对应数据模型使用。
 
 ## Zero.WPF.Resource
 
