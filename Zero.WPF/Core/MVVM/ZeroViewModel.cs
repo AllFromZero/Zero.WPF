@@ -835,13 +835,6 @@ namespace Zero.WPF.Core.MVVM
         }
 
         /// <summary>
-        /// 下载
-        /// </summary>
-        protected virtual void OnDownload(object? sender)
-        {
-        }
-
-        /// <summary>
         /// 关闭
         /// </summary>
         protected virtual void OnClose(object? sender)
