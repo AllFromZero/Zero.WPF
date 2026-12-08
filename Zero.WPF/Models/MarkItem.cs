@@ -145,11 +145,11 @@ namespace Zero.WPF.Models
         /// <param name="sourceImageWidth">原图宽度</param>
         /// <param name="sourceImageHeight">原图高度</param>
         /// <param name="tag">标签</param>
+        /// <param name="isConfirmed">是否手动修改</param>
         public MarkItem(double relativeCenterX, double relativeCenterY, double relativeWidth, double relativeHeight, double sourceImageWidth, double sourceImageHeight, object? tag = null)
         {
             UpdateByRelative(relativeCenterX, relativeCenterY, relativeWidth, relativeHeight, sourceImageWidth, sourceImageHeight);
             Tag = tag;
-            IsConfirmed = true;
         }
 
         /// <summary>

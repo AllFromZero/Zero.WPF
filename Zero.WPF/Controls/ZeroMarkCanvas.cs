@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Collections.Specialized;
 using System.ComponentModel;
+using System.Diagnostics;
 using System.Globalization;
 using System.Linq;
 using System.Windows;
@@ -780,6 +781,12 @@ namespace Zero.WPF.Controls
 
                 InvalidateVisual();
                 return;
+            }
+            
+            // 拖拽编辑结束后，把标记的人工确认标识为True
+            if(_dragKind != DragKind.None && _dragKind != DragKind.Pan && _dragMark != null)
+            {
+                _dragMark.IsConfirmed = true;
             }
 
             _dragKind = DragKind.None;
