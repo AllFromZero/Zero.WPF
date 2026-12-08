@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections;
+using System.Collections.ObjectModel;
 using System.Collections.Specialized;
 using System.ComponentModel;
 using System.Linq;
@@ -314,21 +315,6 @@ namespace Zero.WPF.Controls
         }
 
         /// <summary>
-        /// 字体大小属性委托。
-        /// </summary>
-        public static readonly DependencyProperty FontSizeProperty =
-            DependencyProperty.Register(nameof(FontSize), typeof(double), typeof(ZeroMarkPanel), new PropertyMetadata(12d));
-
-        /// <summary>
-        /// 获取或设置字体大小。
-        /// </summary>
-        public double FontSize
-        {
-            get => (double)GetValue(FontSizeProperty);
-            set => SetValue(FontSizeProperty, value);
-        }
-
-        /// <summary>
         /// 文本背景色属性委托。
         /// </summary>
         public static readonly DependencyProperty TextBackgroundProperty =
@@ -419,6 +405,8 @@ namespace Zero.WPF.Controls
                 {
                     if (panel.DeleteCommand?.CanExecute(targetMark) == true)
                         panel.DeleteCommand.Execute(targetMark);
+                    else if (panel.Marks is ObservableCollection<MarkItem> markItems && markItems.Contains(targetMark))
+                        markItems.Remove(targetMark);
                     else if (panel.Marks is IList list && list.Contains(targetMark))
                         list.Remove(targetMark);
 
@@ -464,6 +452,11 @@ namespace Zero.WPF.Controls
 
                 _canvas.SetBinding(ZeroMarkCanvas.CanvasModeProperty, new Binding(nameof(CanvasMode)) { Source = this, Mode = BindingMode.TwoWay });
 
+                if (Marks is IEnumerable<MarkItem> directMarks)
+                {
+                    // 如果是MarkItem，直接给画布，完全不走隐藏宿主转换！实现 UI 和 ViewModel 数据直连
+                    _canvas.Marks = directMarks;
+                }
                 _canvas.MarkCreated += (_, mark) => MarkCreated?.Invoke(this, mark);
             }
 
@@ -487,6 +480,8 @@ namespace Zero.WPF.Controls
         private void MarksHost_CollectionChanged(object? sender, NotifyCollectionChangedEventArgs e)
         {
             if (_canvas is null) return;
+            
+            if (Marks is IEnumerable<MarkItem>) return;
 
             var internalMarks = _marksHost?.Items.OfType<MarkItem>().ToList() ?? [];
             _canvas.Marks = internalMarks;

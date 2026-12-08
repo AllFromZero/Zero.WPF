@@ -768,6 +768,10 @@ namespace Zero.WPF.Controls
                     else
                     {
                         // 如果不是纯 MarkItem 集合（说明外部绑的是业务数据，通过 DataTemplate 转换的）
+                        if (Marks is IList<MarkItem> list)
+                        {
+                            list.Add(newMark);
+                        }
                         // 就抛出事件，让 ViewModel 去接管业务数据的添加
                         MarkCreated?.Invoke(this, newMark);
                     }

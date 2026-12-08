@@ -1,11 +1,12 @@
 # 更新记录
 
-## v1.0.21
+## v1.0.21 2026.12.08
 
 - 标记面板背景色绑定控件背景色
 - 删除ZeroViewModel中冗余的OnUpload函数，保留异步上传的函数。
 - 标记面板默认操作模式改为拖拽
-- 删除冗余的OnDownload函数，保留异步下载的重写函数。 
+- 删除冗余的OnDownload函数，保留异步下载的重写函数。
+- ZeroMarkPanel和ZeroMarkCanvas的交互，绑定MarkItem数据未同步更新数据集的问题。
 
 ## v1.0.20 2026.12.04
 

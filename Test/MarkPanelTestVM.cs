@@ -27,13 +27,13 @@ namespace Test
     {
         public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
         {
-            if (value is string tag)
+            if (value is TagType tag)
             {
                 return tag switch
                 {
-                    "A" => Brushes.Red,
-                    "B" => Brushes.Green,
-                    "C" => Brushes.Blue,
+                    TagType.A => Brushes.Red,
+                    TagType.B => Brushes.Green,
+                    TagType.C => Brushes.Blue,
                     _ => Brushes.Orange
                 };
             }
@@ -43,6 +43,13 @@ namespace Test
     }
 
 
+    public enum TagType
+    { 
+        A,
+        B,
+        C
+    }
+
     public partial class MarkPanelTestVM : ObservableObject
     {
         [ObservableProperty]
@@ -51,9 +58,9 @@ namespace Test
         // 直接提供 MarkItem 的集合
         public ObservableCollection<MarkItem> Marks { get; } = new();
 
-        public ObservableCollection<string> Tags { get; } = new() { "A", "B", "C" };
+        public ObservableCollection<TagType> Tags { get; } = [.. Enum.GetValues<TagType>()];
 
-        [ObservableProperty] public partial string? SelectedTag { get; set; } = "A";
+        [ObservableProperty] public partial TagType? SelectedTag { get; set; } = TagType.C;
         [ObservableProperty] public partial MarkItem? SelectedMark { get; set; }
 
         public MarkPanelTestVM()
@@ -65,7 +72,7 @@ namespace Test
         public void OnMarkCreated(MarkItem newMark)
         {
             // 因为是直接绑定 ObservableCollection<MarkItem>，直接 Add 即可，画布会自动刷新！
-            Marks.Add(newMark);
+            //Marks.Add(newMark);
         }
 
         private void LoadImage()
