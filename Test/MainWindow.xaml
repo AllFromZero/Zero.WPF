@@ -7,6 +7,7 @@
         xmlns:zctrl="clr-namespace:Zero.WPF.Controls;assembly=Zero.WPF"
         xmlns:models="clr-namespace:Zero.WPF.Models;assembly=Zero.WPF"
         xmlns:behaviors="http://schemas.microsoft.com/xaml/behaviors"
+        xmlns:mvvm="clr-namespace:Zero.WPF.Core.MVVM;assembly=Zero.WPF"
         mc:Ignorable="d"
         WindowStartupLocation="CenterScreen"
         Title="MainWindow" Height="800" Width="1000">
@@ -15,6 +16,7 @@
     </Window.DataContext>
     <Window.Resources>
         <ResourceDictionary>
+            <mvvm:BindingProxy x:Key="proxy" Data="{Binding}"/>
             <local:CompareOperatorToStringConverter x:Key="compareOperatorToString"/>
             <local:TagToColorConverter x:Key="TagToColor" />
         </ResourceDictionary>
@@ -171,6 +173,19 @@
                     </zctrl:ZeroMarkPanel.TagTemplate>
 
                 </zctrl:ZeroMarkPanel>
+                <StackPanel Orientation="Horizontal">
+                    <zctrl:ZeroSwitchButton IsOn="{Binding IsColumn1}" Content="{Binding IsColumn1}"></zctrl:ZeroSwitchButton>
+                    <zctrl:ZeroSwitchButton IsOn="{Binding IsColumn2}" Content="{Binding IsColumn2}"></zctrl:ZeroSwitchButton>
+                    <zctrl:ZeroSwitchButton IsOn="{Binding IsColumn3}" Content="{Binding IsColumn3}"></zctrl:ZeroSwitchButton>
+                </StackPanel>
+                <DataGrid>
+                    <DataGrid.Columns>
+                        <DataGridCheckBoxColumn Header="Column1" Visibility="{Binding Data.IsColumn1,Source={StaticResource proxy},Converter={StaticResource Zero.Converter.BooleanToVisibility}}"/>
+                        <DataGridTextColumn Header="Column2" Visibility="{Binding Data.IsColumn2,Source={StaticResource proxy},Converter={StaticResource Zero.Converter.BooleanToVisibility}}"/>
+                        <DataGridTextColumn Header="Column3" Visibility="{Binding Data.IsColumn3,Source={StaticResource proxy},Converter={StaticResource Zero.Converter.BooleanToVisibility}}"/>
+                    </DataGrid.Columns>
+                </DataGrid>
+                
             </StackPanel>
         </WrapPanel>
     </DockPanel>

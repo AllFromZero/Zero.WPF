@@ -23,7 +23,25 @@ namespace Test
 
         [ObservableProperty]
         public partial CompareOperator CompareOperator { get; set; }
- 
+
+        /// <summary>
+        /// 是否打开标识
+        /// </summary>
+        [ObservableProperty]
+        public partial bool IsColumn1 { get; set; }
+
+        /// <summary>
+        /// 是否打开标识
+        /// </summary>
+        [ObservableProperty]
+        public partial bool IsColumn2 { get; set; }
+
+        /// <summary>
+        /// 是否打开标识
+        /// </summary>
+        [ObservableProperty]
+        public partial bool IsColumn3 { get; set; }
+
         protected override void OnViewLoaded(object? sender)
         {
             TotalDataCnt = 300;
