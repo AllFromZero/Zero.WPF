@@ -131,6 +131,10 @@ ConverterParameter配置为Invert时，会将bool值取反再转换。
 | Gender.Other  |    其他    |
 | Gender.Unknow |    未知    |
 
+### IndexEqualsConverter
+
+确认int值是否等于参数设置的值，一般用于多列表IsChecked绑定SelectedIndex之类的值进行转换，可用于界面切换或者标识等。
+
 ### IntToHexConverter
 
 int值转换为十六进制字符串，默认添加“0x”字符。
@@ -230,16 +234,17 @@ int值转换为十六进制字符串，默认添加“0x”字符。
 
 WPF项目MVVM相关基础配置类型。
 
-#### ZeroNavigationViewModel
+#### [BindingProxy](Docs/BindingProxy.md)
+
+绑定代理，用于中转绑定DataGrid等没有在控件树中的属性。
+
+#### [ZeroNavigationViewModel](Docs/ZeroNavigationViewModel.md)
 
 分页浏览试图模型，继承自[ZeroViewModel](#zeroviewmodel)
 
-详见：[ZeroNavigationViewModel.md](/Docs/ZeroNavigationViewModel.md)
-
-#### ZeroViewModel
+#### [ZeroViewModel](/Docs/ZeroViewModel.md)
 
 试图模型基类。
-详见：[ZeroViewModel.md](/Docs/ZeroViewModel.md)
 
 ## Zero.WPF.Models
 

@@ -36,6 +36,11 @@ namespace Zero.WPF.Converters
         public static GenderConverter GenderConverter { get; } = new GenderConverter();
 
         /// <summary>
+        /// Int值是否相等
+        /// </summary>
+        public static IntEqualsConverter IntEquals { get; } = new IntEqualsConverter();
+
+        /// <summary>
         /// Int转16进制数
         /// </summary>
         public static IntToHexConverter IntToHex { get; } = new IntToHexConverter();

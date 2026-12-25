@@ -8,6 +8,7 @@
     <zcvt:BooleanToVisibilityConverter x:Key="Zero.Converter.BooleanToVisibility"/>
     <zcvt:EnumToBooleanConverter x:Key="Zero.Converter.EnumToBoolean"/>
     <zcvt:GenderConverter x:Key="Zero.Converter.Gender"/>
+    <zcvt:IntEqualsConverter x:Key="Zero.Converter.IntEquals"/>
     <zcvt:IntToHexConverter x:Key="Zero.Converter.IntToHex"/>
     <zcvt:ObjectToStringMultiConverter x:Key="Zero.Converter.ObjectToString"/>
     <zcvt:OrMultiConverter x:Key="Zero.Converter.Or"/>

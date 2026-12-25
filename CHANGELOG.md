@@ -1,5 +1,9 @@
 # 更新记录
 
+## v1.0.24 2026.12.25
+
+- 添加IndexEqualsConverter转换器
+
 ## v1.0.23 2026.12.24
 
 - 添加绑定代理类BindingProxy
